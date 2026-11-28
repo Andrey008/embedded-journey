@@ -1,0 +1,83 @@
+{
+  "title": "W03 · HC-SR501 motion sensor",
+  "board": "uno",
+  "parts": [
+    {
+      "id": "sonar",
+      "type": "generic",
+      "legs": [
+        "e10",
+        "e11",
+        "e12",
+        "e13"
+      ],
+      "label": "HC-SR04 (VCC Trig Echo GND)"
+    },
+    {
+      "id": "pir",
+      "type": "generic",
+      "legs": [
+        "j20",
+        "j21",
+        "j22"
+      ],
+      "label": "HC-SR501 (VCC OUT GND), on wires"
+    }
+  ],
+  "wires": [
+    {
+      "from": "5V",
+      "to": "+1",
+      "color": "red",
+      "caption": "5V → + rail"
+    },
+    {
+      "from": "GND",
+      "to": "-1",
+      "color": "black",
+      "caption": "GND → − rail"
+    },
+    {
+      "from": "+10",
+      "to": "a10",
+      "color": "red",
+      "caption": "+ → sonar VCC"
+    },
+    {
+      "from": "-13",
+      "to": "a13",
+      "color": "black",
+      "caption": "sonar GND → − rail"
+    },
+    {
+      "from": "D7",
+      "to": "a11",
+      "color": "orange",
+      "caption": "D7 → Trig"
+    },
+    {
+      "from": "D6",
+      "to": "a12",
+      "color": "yellow",
+      "caption": "Echo → D6"
+    },
+    {
+      "from": "+20",
+      "to": "j20",
+      "color": "red",
+      "caption": "+ rail → PIR VCC"
+    },
+    {
+      "from": "-22",
+      "to": "j22",
+      "color": "black",
+      "caption": "PIR GND → − rail"
+    },
+    {
+      "from": "D2",
+      "to": "j21",
+      "color": "orange",
+      "caption": "PIR OUT → D2"
+    }
+  ]
+}
