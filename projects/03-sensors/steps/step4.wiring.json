@@ -1,0 +1,15 @@
+{
+  "title": "W03 · Hall sensor module",
+  "board": "uno",
+  "parts": [
+    { "id": "hall", "type": "generic", "legs": ["e26", "e27", "e28", "e29"], "label": "Hall (A0 D0 GND VCC)" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+1", "color": "red", "caption": "5V → + rail" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "+29", "to": "a29", "color": "red", "caption": "+ rail → Hall VCC" },
+    { "from": "-28", "to": "a28", "color": "black", "caption": "Hall GND → − rail" },
+    { "from": "D4", "to": "a27", "color": "orange", "caption": "Hall D0 → D4" },
+    { "from": "A2", "to": "a26", "color": "yellow", "caption": "Hall A0 → A2" }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "W03 · KY-022 IR receiver",
+  "board": "uno",
+  "parts": [
+    { "id": "ir", "type": "generic", "legs": ["e24", "e25", "e26"], "label": "KY-022 (S + −)" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+1", "color": "red", "caption": "5V → + rail" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "+25", "to": "a25", "color": "red", "caption": "+ rail → IR +" },
+    { "from": "-26", "to": "a26", "color": "black", "caption": "IR − → − rail" },
+    { "from": "D11", "to": "a24", "color": "orange", "caption": "IR S → D11" }
+  ]
+}

@@ -9,3 +9,4 @@ Every published video, in order. The `/short` skill reads this file to number ne
 | W02 | 1 | PWM on an oscilloscope | [02-light-theremin](../projects/02-light-theremin/) | https://www.youtube.com/shorts/ApO5j_SK9C4 | — |
 | W02 | 2 | Potentiometer → ADC → Teleplot | [02-light-theremin](../projects/02-light-theremin/) | https://www.youtube.com/shorts/MY3ypWQqtcA | — |
 | W02 | 4 | Light theremin | [02-light-theremin](../projects/02-light-theremin/) | https://youtube.com/shorts/sSS71Y4ssPM | Silent Partner - Cockpit.mp3 |
+| W03 | 1 | Weather station with IR remote | [04-weather-station](../projects/04-weather-station/) | https://www.youtube.com/shorts/0BDjAOw98dQ | Aakash Gandhi - Inception.mp3 |

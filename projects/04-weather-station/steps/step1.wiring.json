@@ -1,0 +1,246 @@
+{
+  "title": "W03 · Weather station + IR remote",
+  "board": "uno",
+  "parts": [
+    {
+      "id": "ir",
+      "type": "generic",
+      "legs": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "label": "KY-022"
+    },
+    {
+      "id": "pot",
+      "type": "potentiometer",
+      "legs": [
+        "c8",
+        "c10",
+        "c12"
+      ],
+      "label": ""
+    },
+    {
+      "id": "lcd",
+      "type": "generic",
+      "legs": [
+        "e15",
+        "e16",
+        "e17",
+        "e18",
+        "e19",
+        "e20",
+        "e21",
+        "e22",
+        "e23",
+        "e24",
+        "e25",
+        "e26",
+        "e27",
+        "e28",
+        "e29",
+        "e30"
+      ],
+      "label": "LCD 1602"
+    },
+    {
+      "id": "r1",
+      "type": "resistor",
+      "from": "d29",
+      "to": "f29",
+      "label": "220"
+    },
+    {
+      "id": "rtc",
+      "type": "generic",
+      "legs": [
+        "j2",
+        "j3",
+        "j4",
+        "j5",
+        "j6",
+        "j7"
+      ],
+      "label": "DS3231"
+    },
+    {
+      "id": "bme",
+      "type": "generic",
+      "legs": [
+        "j10",
+        "j11",
+        "j12",
+        "j13",
+        "j14",
+        "j15"
+      ],
+      "label": "BMP280"
+    }
+  ],
+  "wires": [
+    {
+      "from": "5V",
+      "to": "+1",
+      "color": "red",
+      "caption": "5V → + rail"
+    },
+    {
+      "from": "GND",
+      "to": "-1",
+      "color": "black",
+      "caption": "GND → − rail"
+    },
+    {
+      "from": "D7",
+      "to": "a2",
+      "color": "orange",
+      "caption": "IR S → D7"
+    },
+    {
+      "from": "+3",
+      "to": "a3",
+      "color": "red",
+      "caption": "+ → IR +"
+    },
+    {
+      "from": "-4",
+      "to": "a4",
+      "color": "black",
+      "caption": "IR − → −"
+    },
+    {
+      "from": "+8",
+      "to": "a8",
+      "color": "red",
+      "caption": "+ → pot end"
+    },
+    {
+      "from": "-12",
+      "to": "a12",
+      "color": "black",
+      "caption": "pot end → −"
+    },
+    {
+      "from": "d10",
+      "to": "a17",
+      "color": "yellow",
+      "caption": "pot wiper → V0"
+    },
+    {
+      "from": "-15",
+      "to": "a15",
+      "color": "black",
+      "caption": "VSS → −"
+    },
+    {
+      "from": "+16",
+      "to": "a16",
+      "color": "red",
+      "caption": "+ → VDD"
+    },
+    {
+      "from": "D12",
+      "to": "a18",
+      "color": "orange",
+      "caption": "D12 → RS"
+    },
+    {
+      "from": "-19",
+      "to": "a19",
+      "color": "black",
+      "caption": "RW → −"
+    },
+    {
+      "from": "D11",
+      "to": "a20",
+      "color": "orange",
+      "caption": "D11 → E"
+    },
+    {
+      "from": "D5",
+      "to": "a25",
+      "color": "green",
+      "caption": "D5 → D4"
+    },
+    {
+      "from": "D4",
+      "to": "a26",
+      "color": "green",
+      "caption": "D4 → D5"
+    },
+    {
+      "from": "D3",
+      "to": "a27",
+      "color": "green",
+      "caption": "D3 → D6"
+    },
+    {
+      "from": "D2",
+      "to": "a28",
+      "color": "green",
+      "caption": "D2 → D7"
+    },
+    {
+      "from": "D9",
+      "to": "j29",
+      "color": "white",
+      "caption": "D9 (PWM) → 220 Ω → backlight A"
+    },
+    {
+      "from": "-30",
+      "to": "a30",
+      "color": "black",
+      "caption": "K → −"
+    },
+    {
+      "from": "3V3",
+      "to": "i3",
+      "color": "purple",
+      "caption": "3.3V → DS3231 VCC"
+    },
+    {
+      "from": "h3",
+      "to": "h15",
+      "color": "purple",
+      "caption": "3.3V → BMP280 VCC"
+    },
+    {
+      "from": "-2",
+      "to": "i2",
+      "color": "black",
+      "caption": "DS3231 GND → −"
+    },
+    {
+      "from": "-14",
+      "to": "i14",
+      "color": "black",
+      "caption": "BMP280 GND → −"
+    },
+    {
+      "from": "A4",
+      "to": "i4",
+      "color": "yellow",
+      "caption": "A4 → SDA"
+    },
+    {
+      "from": "g4",
+      "to": "g12",
+      "color": "yellow",
+      "caption": "SDA → BMP280"
+    },
+    {
+      "from": "A5",
+      "to": "i5",
+      "color": "blue",
+      "caption": "A5 → SCL"
+    },
+    {
+      "from": "h5",
+      "to": "h13",
+      "color": "blue",
+      "caption": "SCL → BMP280"
+    }
+  ]
+}

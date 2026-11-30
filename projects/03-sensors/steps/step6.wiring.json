@@ -1,0 +1,20 @@
+{
+  "title": "W03 · I2C: DS3231 + BME280",
+  "board": "uno",
+  "parts": [
+    { "id": "rtc", "type": "generic", "legs": ["j2", "j3", "j4", "j5", "j6", "j7"], "label": "DS3231 (GND VCC SDA SCL SQW 32K)" },
+    { "id": "bme", "type": "generic", "legs": ["j10", "j11", "j12", "j13", "j14", "j15"], "label": "BME280 (SDO CSB SDA SCL GND VCC)" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+1", "color": "red", "caption": "5V → + rail" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "3V3", "to": "i3", "color": "purple", "caption": "3.3V → DS3231 VCC" },
+    { "from": "h3", "to": "h15", "color": "purple", "caption": "3.3V → BME280 VCC" },
+    { "from": "-2", "to": "i2", "color": "black", "caption": "DS3231 GND → −" },
+    { "from": "-14", "to": "i14", "color": "black", "caption": "BME280 GND → −" },
+    { "from": "A4", "to": "i4", "color": "yellow", "caption": "A4 → SDA" },
+    { "from": "g4", "to": "g12", "color": "yellow", "caption": "SDA → BME280 SDA" },
+    { "from": "A5", "to": "i5", "color": "blue", "caption": "A5 → SCL" },
+    { "from": "h5", "to": "h13", "color": "blue", "caption": "SCL → BME280 SCL" }
+  ]
+}

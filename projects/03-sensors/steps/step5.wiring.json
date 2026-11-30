@@ -1,0 +1,26 @@
+{
+  "title": "W03 · LCD 1602A, 4-bit parallel",
+  "board": "uno",
+  "parts": [
+    { "id": "pot", "type": "potentiometer", "legs": ["c5", "c7", "c9"], "label": "contrast" },
+    { "id": "lcd", "type": "generic", "legs": ["e15", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30"], "label": "LCD 1602A pins 1..16" },
+    { "id": "r1", "type": "resistor", "from": "+29", "to": "a29", "label": "220" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+1", "color": "red", "caption": "5V → + rail" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "+5", "to": "a5", "color": "red", "caption": "+ → pot end" },
+    { "from": "-9", "to": "a9", "color": "black", "caption": "pot end → −" },
+    { "from": "-15", "to": "a15", "color": "black", "caption": "VSS → − rail" },
+    { "from": "+16", "to": "a16", "color": "red", "caption": "+ rail → VDD" },
+    { "from": "d7", "to": "a17", "color": "yellow", "caption": "pot wiper → V0 (contrast)" },
+    { "from": "D12", "to": "a18", "color": "orange", "caption": "D12 → RS" },
+    { "from": "-19", "to": "a19", "color": "black", "caption": "RW → − (write only)" },
+    { "from": "D11", "to": "a20", "color": "orange", "caption": "D11 → E" },
+    { "from": "D5", "to": "a25", "color": "green", "caption": "D5 → D4" },
+    { "from": "D4", "to": "a26", "color": "green", "caption": "D4 → D5" },
+    { "from": "D3", "to": "a27", "color": "green", "caption": "D3 → D6" },
+    { "from": "D2", "to": "a28", "color": "green", "caption": "D2 → D7" },
+    { "from": "-30", "to": "a30", "color": "black", "caption": "K → − (backlight −)" }
+  ]
+}

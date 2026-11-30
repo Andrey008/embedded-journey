@@ -1,0 +1,19 @@
+{
+  "title": "W03 · Rain sensor",
+  "board": "uno",
+  "parts": [
+    { "id": "rain", "type": "generic", "legs": ["e20", "e21", "e22", "e23"], "label": "Rain (AO DO GND VCC)" },
+    { "id": "limit", "type": "generic", "legs": ["e26", "e27", "e28"], "label": "YL-99 (OUT GND VCC)" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+1", "color": "red", "caption": "5V → + rail" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "D5", "to": "a26", "color": "orange", "caption": "YL-99 OUT → D5" },
+    { "from": "-27", "to": "a27", "color": "black", "caption": "YL-99 GND → − rail" },
+    { "from": "+28", "to": "a28", "color": "red", "caption": "+ rail → YL-99 VCC" },
+    { "from": "A0", "to": "a20", "color": "yellow", "caption": "Rain AO → A0" },
+    { "from": "D8", "to": "a21", "color": "green", "caption": "Rain DO → D8" },
+    { "from": "-22", "to": "a22", "color": "black", "caption": "Rain GND → − rail" },
+    { "from": "+23", "to": "a23", "color": "red", "caption": "+ rail → Rain VCC" }
+  ]
+}

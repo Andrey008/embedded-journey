@@ -45,7 +45,7 @@ Moving the raw file out of `embedded-raw/` as soon as it is processed is what ke
    `tools/video/render.sh <wiring.json> ~/Movies/embedded/WNN-N-<slug> "WNN #N" "<2–4 BIG WORDS>" <arduino|esp32|stm32|rpi>`
    Cover words: 2–4 words, uppercase-friendly, with → where it fits (e.g. `POT → LED`).
 6. **Sound.** Default `mute` + a random track from `~/Music/shorts/`, different from the last row's Music in `docs/videos.md`.
-   Meaningful sound (buzzer, voice) → `norm` (+ music underneath). Folder empty → no music, remind how to add tracks (`docs/recording.md`).
+   Meaningful sound (buzzer, voice) → `norm` and **no music** (`-`): a viewer complained the theremin was drowned by music (2026-11-30). Folder empty → no music, remind how to add tracks (`docs/recording.md`).
    Credits: if `<track>.txt` exists next to the track, append its text under `Music:` in the description; if it says a per-video
    license is required, tell him to get it BEFORE uploading.
 7. **Assemble:**
