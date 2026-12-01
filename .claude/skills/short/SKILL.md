@@ -43,9 +43,15 @@ Moving the raw file out of `embedded-raw/` as soon as it is processed is what ke
      say what is missing so it can be added to `tools/video/src/parts.tsx`.
 5. **Render schematic + cover:**
    `tools/video/render.sh <wiring.json> ~/Movies/embedded/WNN-N-<slug> "WNN #N" "<2–4 BIG WORDS>" <arduino|esp32|stm32|rpi>`
-   Cover words: 2–4 words, uppercase-friendly, with → where it fits (e.g. `POT → LED`).
+   Cover words: 2–4 words, uppercase-friendly, with → where it fits (e.g. `POT → LED`). **≤ 11 characters** including spaces and →:
+   `KEYPAD → RELAY` ran off both edges, `PIN → RELAY` fits.
+   The wiring JSON `title` is drawn at the top and again under the finished schematic: keep it **≤ 20 characters** (`W03 · Code lock`),
+   a parts list in the title gets cut off. Always look at the cover and one frame at the end of the schematic before assembling.
 6. **Sound.** Default `mute` + a random track from `~/Music/shorts/`, different from the last row's Music in `docs/videos.md`.
-   Meaningful sound (buzzer, voice) → `norm` and **no music** (`-`): a viewer complained the theremin was drowned by music (2026-11-30). Folder empty → no music, remind how to add tracks (`docs/recording.md`).
+   Meaningful sound (buzzer, relay click, voice) → `norm` **plus** a track: `assemble.sh` plays the music at full volume over the schematic,
+   then ducks it to 20% across the crossfade, so the footage sound stays clear (his choice, 2026-12-01: "приглуши музыку на демо после прорисовки схемы").
+   Background: a viewer complained the theremin was drowned by music (2026-11-30). If a quiet sound (relay click) may still be masked, say so and offer 10–15%.
+   Folder empty → no music, remind how to add tracks (`docs/recording.md`).
    Credits: if `<track>.txt` exists next to the track, append its text under `Music:` in the description; if it says a per-video
    license is required, tell him to get it BEFORE uploading.
 7. **Assemble:**

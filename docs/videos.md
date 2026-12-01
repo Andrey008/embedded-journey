@@ -10,3 +10,4 @@ Every published video, in order. The `/short` skill reads this file to number ne
 | W02 | 2 | Potentiometer → ADC → Teleplot | [02-light-theremin](../projects/02-light-theremin/) | https://www.youtube.com/shorts/MY3ypWQqtcA | — |
 | W02 | 4 | Light theremin | [02-light-theremin](../projects/02-light-theremin/) | https://youtube.com/shorts/sSS71Y4ssPM | Silent Partner - Cockpit.mp3 |
 | W03 | 1 | Weather station with IR remote | [04-weather-station](../projects/04-weather-station/) | https://www.youtube.com/shorts/0BDjAOw98dQ | Aakash Gandhi - Inception.mp3 |
+| W03 | 2 | Keypad code lock with relay | [05-code-lock](../projects/05-code-lock/) | https://youtube.com/shorts/woPmOLaoifo | Wayne Jones - Retro.mp3 |

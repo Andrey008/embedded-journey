@@ -10,6 +10,7 @@ A 16-week hands-on plan (November 2026 – March 2027): minimum theory, maximum 
 | 01 | [Traffic light with pedestrian button](projects/01-traffic-light/) | Arduino Uno | GPIO, `millis()` state machine, debouncing, 7-segment display | [▶️](https://www.youtube.com/watch?v=e7iWiRZsFYM) |
 | 02 | [Light theremin](projects/02-light-theremin/) | Arduino Uno | Oscilloscope, PWM, ADC, voltage divider, photoresistor, `tone()`, RGB mixing, calibration | [▶️](https://youtube.com/shorts/sSS71Y4ssPM) |
 | 04 | [Weather station with IR remote](projects/04-weather-station/) | Arduino Uno | LCD 1602 (4-bit), I2C bus (DS3231 + BMP280), IR remote (NEC), PWM backlight, EEPROM | [▶️](https://www.youtube.com/shorts/0BDjAOw98dQ) |
+| 05 | [Keypad code lock](projects/05-code-lock/) | Arduino Uno | 4×4 keypad scanning, relay module, passive buzzer, LCD 1602, millis() state machine | [▶️](https://youtube.com/shorts/woPmOLaoifo) |
 
 <!-- Add a row after each mini-project -->
 

@@ -6,6 +6,7 @@
 #   hook_start   where an optional 2-second teaser of the footage starts ("-" = no hook, the default choice)
 #   music        track, looped and faded over the whole video ("-" = none)
 #   audio        "mute" (default) = drop room sound, "norm" = keep footage sound, normalized
+#                (music + norm: music is full over the schematic, ducked to 20% under the footage)
 set -euo pipefail
 
 raw="$1"; out="$2"; ss="$3"; to="$4"; hook="$5"; sch="$6"; cover="$7"; music="${8:--}"; audio="${9:-mute}"
@@ -51,7 +52,11 @@ if [[ "$audio" == "norm" ]]; then
 fi
 if [[ "$music" != "-" ]]; then
   fc+="[3:a]atrim=0:$total,asetpts=N/SR/TB,$A,afade=t=in:d=1,afade=t=out:st=$fade_at:d=2,$LOUD"
-  if [[ "$audio" == "norm" ]]; then fc+=",volume=0.25[mu];[o][mu]amix=inputs=2:duration=first:normalize=0[a]"; else fc+="[a]"; fi
+  if [[ "$audio" == "norm" ]]; then
+    # full music over the schematic, then duck to 20% across the crossfade so the footage sound stays clear
+    d0=$(echo "$hookd + $schd - $XF1" | bc -l); d1=$(echo "$d0 + $XF1" | bc -l)
+    fc+=",volume=volume='if(lt(t,$d0),1,if(lt(t,$d1),1-0.8*(t-$d0)/$XF1,0.2))':eval=frame[mu];[o][mu]amix=inputs=2:duration=first:normalize=0[a]"
+  else fc+="[a]"; fi
 elif [[ "$audio" == "norm" ]]; then
   fc+="[o]anull[a]"
 else
