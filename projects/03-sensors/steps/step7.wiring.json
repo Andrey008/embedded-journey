@@ -1,0 +1,21 @@
+{
+  "title": "W03 · RFID over SPI",
+  "board": "uno",
+  "parts": [
+    { "id": "txs", "type": "generic", "legs": ["d11", "d20", "g11", "g20"], "label": "TXS0108E (top A 3.3V · bottom B 5V)" },
+    { "id": "rfid", "type": "generic", "legs": ["a12", "a13", "a14", "a15", "a16"], "label": "RC522" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+1", "color": "red", "caption": "5V → + rail" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "3V3", "to": "b11", "color": "purple", "caption": "3.3V → VA" },
+    { "from": "c11", "to": "c20", "color": "purple", "caption": "VA → OE (enable)" },
+    { "from": "+11", "to": "j11", "color": "red", "caption": "+ → VB (5V side)" },
+    { "from": "-20", "to": "j20", "color": "black", "caption": "GND → −" },
+    { "from": "D10", "to": "j12", "color": "orange", "caption": "D10 → B1 (SS)" },
+    { "from": "D13", "to": "j13", "color": "yellow", "caption": "D13 → B2 (SCK)" },
+    { "from": "D11", "to": "j14", "color": "green", "caption": "D11 → B3 (MOSI)" },
+    { "from": "D12", "to": "j15", "color": "white", "caption": "D12 ← B4 (MISO)" },
+    { "from": "D9", "to": "j16", "color": "blue", "caption": "D9 → B5 (RST)" }
+  ]
+}

@@ -1,57 +1,36 @@
-// Step 6: I2C scanner. Two wires (SDA = A4, SCL = A5) shared by every device; each device has its own address.
-// We knock on every address 1..127 and print who answers. Then ask the BME/BMP chip who it is (register 0xD0).
+// Step 8: MAX7219 LED matrix 4x (8x8), scrolling text.
+//   Matrix input side: VCC -> 5V, GND -> GND, DIN -> 11 (MOSI), CS -> 10, CLK -> 13 (SCK)
 #include <Arduino.h>
-#include <Wire.h>
+#include <SPI.h>
+#include <MD_Parola.h>
+#include <MD_MAX72xx.h>
 
-bool present(uint8_t addr) {
-  Wire.beginTransmission(addr);       // "knock" on this address
-  return Wire.endTransmission() == 0; // 0 = device answered with ACK
-}
+// FC16_HW is the common blue 4-in-1 module. If letters are mirrored or upside down,
+// try MD_MAX72XX::GENERIC_HW or MD_MAX72XX::PAROLA_HW.
+const MD_MAX72XX::moduleType_t HW = MD_MAX72XX::FC16_HW;
+const uint8_t DEVICES = 4;                 // four 8x8 blocks in a chain
+const uint8_t CS_PIN = 10;                 // DIN and CLK are the hardware SPI pins 11 and 13
 
-void scan() {
-  Serial.println(F("--- scanning 1..127 ---"));
-  int found = 0;
-  for (uint8_t a = 1; a < 128; a++) {
-    if (present(a)) {
-      Serial.print(F("found 0x"));
-      if (a < 16) Serial.print('0');
-      Serial.print(a, HEX);
-      if (a == 0x76 || a == 0x77) Serial.print(F("  <- BME280/BMP280"));
-      if (a == 0x68) Serial.print(F("  <- DS3231 clock"));
-      if (a == 0x57) Serial.print(F("  <- AT24C32 memory on the DS3231 board"));
-      Serial.println();
-      found++;
-    }
-  }
-  Serial.print(F("devices: "));
-  Serial.println(found);
-}
-
-void whoIsBme() {
-  for (uint8_t a = 0x76; a <= 0x77; a++) {
-    if (!present(a)) continue;
-    Wire.beginTransmission(a);
-    Wire.write(0xD0);                 // chip-id register
-    Wire.endTransmission();
-    Wire.requestFrom(a, (uint8_t)1);  // read 1 byte back
-    uint8_t id = Wire.read();
-    Serial.print(F("chip id 0x"));
-    Serial.print(id, HEX);
-    if (id == 0x60) Serial.println(F(" = BME280 (temperature + pressure + humidity)"));
-    else if (id == 0x58) Serial.println(F(" = BMP280 (temperature + pressure, NO humidity)"));
-    else Serial.println(F(" = unknown"));
-  }
-}
+MD_Parola matrix(HW, CS_PIN, DEVICES);
 
 void setup() {
   Serial.begin(115200);
-  Wire.begin();                       // Uno becomes I2C master on A4/A5
-  delay(1000);                        // clear start marker
-  Serial.println(F("=== I2C scanner start ==="));
+  matrix.begin();
+  // My matrix lies with its input pins on the right, so everything is rotated 180°:
+  // flip up-down + left-right turns it back. FLIP_LR mirrors the scroll too, so we scroll RIGHT.
+  matrix.setZoneEffect(0, true, PA_FLIP_UD);
+  matrix.setZoneEffect(0, true, PA_FLIP_LR);
+  matrix.setIntensity(1);                  // 0..15; keep low: all dots on full draw >1 A
+  matrix.displayClear();
+  delay(1000);                             // 1 s dark = clear start marker
+  Serial.println(F("matrix test start"));
+  // text, alignment, speed (ms per step, lower = faster), pause at the end (ms), effect in, effect out
+  matrix.displayText("HELLO W03", PA_CENTER, 50, 1000, PA_SCROLL_RIGHT, PA_SCROLL_RIGHT);  // RIGHT: mirrored by FLIP_LR, looks like normal right-to-left
 }
 
 void loop() {
-  scan();
-  whoIsBme();
-  delay(5000);                        // rescan every 5 s: you can plug modules in and watch
+  if (matrix.displayAnimate()) {           // true when one full pass has finished
+    Serial.println(F("pass done"));
+    matrix.displayReset();                 // start the same text again
+  }
 }

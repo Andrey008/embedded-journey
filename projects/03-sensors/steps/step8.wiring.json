@@ -1,0 +1,62 @@
+{
+  "title": "W03 · LED matrix",
+  "board": "uno",
+  "parts": [
+    {
+      "id": "matrix",
+      "type": "generic",
+      "legs": [
+        "j10",
+        "j11",
+        "j12",
+        "j13",
+        "j14"
+      ],
+      "label": "MAX7219 ×4"
+    }
+  ],
+  "wires": [
+    {
+      "from": "5V",
+      "to": "+1",
+      "color": "red",
+      "caption": "5V → + rail"
+    },
+    {
+      "from": "GND",
+      "to": "-1",
+      "color": "black",
+      "caption": "GND → − rail"
+    },
+    {
+      "from": "+10",
+      "to": "i10",
+      "color": "red",
+      "caption": "+ → VCC"
+    },
+    {
+      "from": "-11",
+      "to": "i11",
+      "color": "black",
+      "caption": "GND → −"
+    },
+    {
+      "from": "D11",
+      "to": "i12",
+      "color": "orange",
+      "caption": "D11 → DIN"
+    },
+    {
+      "from": "D10",
+      "to": "i13",
+      "color": "yellow",
+      "caption": "D10 → CS"
+    },
+    {
+      "from": "D13",
+      "to": "i14",
+      "color": "green",
+      "caption": "D13 → CLK"
+    }
+  ]
+}

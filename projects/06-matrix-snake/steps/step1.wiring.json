@@ -1,0 +1,132 @@
+{
+  "title": "W03 · Snake",
+  "board": "uno",
+  "parts": [
+    {
+      "id": "matrix",
+      "type": "generic",
+      "legs": [
+        "j20",
+        "j21",
+        "j22",
+        "j23",
+        "j24"
+      ],
+      "label": "MAX7219 ×4"
+    },
+    {
+      "id": "joy",
+      "type": "generic",
+      "legs": [
+        "j26",
+        "j27",
+        "j28",
+        "j29",
+        "j30"
+      ],
+      "label": "Joystick"
+    },
+    {
+      "id": "r1",
+      "type": "resistor",
+      "from": "f5",
+      "to": "f10",
+      "label": "220"
+    },
+    {
+      "id": "buzzer",
+      "type": "generic",
+      "legs": [
+        "g10",
+        "g13"
+      ],
+      "label": "Buzzer"
+    }
+  ],
+  "wires": [
+    {
+      "from": "5V",
+      "to": "+1",
+      "color": "red",
+      "caption": "5V → + rail"
+    },
+    {
+      "from": "GND",
+      "to": "-1",
+      "color": "black",
+      "caption": "GND → − rail"
+    },
+    {
+      "from": "+20",
+      "to": "i20",
+      "color": "red",
+      "caption": "+ → matrix VCC"
+    },
+    {
+      "from": "-21",
+      "to": "i21",
+      "color": "black",
+      "caption": "matrix GND → −"
+    },
+    {
+      "from": "D11",
+      "to": "i22",
+      "color": "orange",
+      "caption": "D11 → DIN"
+    },
+    {
+      "from": "D10",
+      "to": "i23",
+      "color": "yellow",
+      "caption": "D10 → CS"
+    },
+    {
+      "from": "D13",
+      "to": "i24",
+      "color": "green",
+      "caption": "D13 → CLK"
+    },
+    {
+      "from": "-26",
+      "to": "i26",
+      "color": "black",
+      "caption": "joystick GND → −"
+    },
+    {
+      "from": "+27",
+      "to": "i27",
+      "color": "red",
+      "caption": "+ → joystick 5V"
+    },
+    {
+      "from": "A0",
+      "to": "i28",
+      "color": "yellow",
+      "caption": "A0 → VRx"
+    },
+    {
+      "from": "A1",
+      "to": "i29",
+      "color": "blue",
+      "caption": "A1 → VRy"
+    },
+    {
+      "from": "D2",
+      "to": "i30",
+      "color": "green",
+      "caption": "D2 → SW"
+    },
+    {
+      "from": "D9",
+      "to": "j5",
+      "color": "orange",
+      "caption": "D9 → 220 Ω → buzzer"
+    },
+    {
+      "from": "j13",
+      "to": "-13",
+      "color": "black",
+      "caption": "buzzer − → −"
+    }
+  ]
+}

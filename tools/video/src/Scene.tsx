@@ -11,6 +11,19 @@ const DISPLAY = loadDisplay("normal", { weights: ["500", "700"] }).fontFamily;
 const BODY = loadBody("normal", { weights: ["400", "500"] }).fontFamily;
 const MONO = loadMono("normal", { weights: ["400", "600"] }).fontFamily;
 
+// Pin name as printed on a real Uno's silkscreen ("D11" -> "~11", PWM pins get a tilde).
+const PWM = new Set(["D3", "D5", "D6", "D9", "D10", "D11"]);
+function silk(n: string): string {
+  if (n === "NC") return "";
+  if (n === "D1") return "TX→1";
+  if (n === "D0") return "RX←0";
+  if (n === "GND_TOP" || n === "GND2") return "GND";
+  if (n === "3V3") return "3.3V";
+  if (n === "VIN") return "Vin";
+  if (/^D\d+$/.test(n)) return (PWM.has(n) ? "~" : "") + n.slice(1);
+  return n;
+}
+
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
 
@@ -93,15 +106,21 @@ export const Scene: React.FC<Props & { t: number; mode: "video" | "cover" }> = (
             ))}
           </g>
         ))}
-        {[...usedPins].map((n, k) => {
-          const [x, y] = PINS[n];
+        {/* Silkscreen: every pin labelled vertically like on the real board, used pins highlighted */}
+        {Object.entries(PINS).map(([n, [x, y]]) => {
           const top = y < 500;
+          const used = usedPins.has(n);
+          const ty = top ? y + 22 : y - 22;
           return (
-            <text key={n} x={x} y={top ? y + 50 : y - 30 - (k % 2) * 24} textAnchor="middle" fill="#ffffff" fontFamily={MONO} fontSize={22} fontWeight={600}>
-              {n.replace("GND2", "GND").replace("GND_TOP", "GND")}
+            <text key={n} x={x + 6} y={ty} transform={`rotate(-90 ${x + 6} ${ty})`} textAnchor={top ? "end" : "start"}
+              fill={used ? "#f5c518" : "#cfe3e8"} opacity={used ? 1 : 0.75} fontFamily={MONO} fontSize={17} fontWeight={used ? 700 : 400}>
+              {silk(n)}
             </text>
           );
         })}
+        <text x={825} y={410} textAnchor="middle" fill="#cfe3e8" opacity={0.75} fontFamily={MONO} fontSize={19}>DIGITAL (PWM~)</text>
+        <text x={405} y={628} textAnchor="middle" fill="#cfe3e8" opacity={0.75} fontFamily={MONO} fontSize={19}>POWER</text>
+        <text x={675} y={628} textAnchor="middle" fill="#cfe3e8" opacity={0.75} fontFamily={MONO} fontSize={19}>ANALOG IN</text>
       </g>
 
       {/* Breadboard */}
@@ -116,8 +135,15 @@ export const Scene: React.FC<Props & { t: number; mode: "video" | "cover" }> = (
           <g key={c}>
             {c % 6 !== 0 && [RAIL_Y["+"], RAIL_Y["-"]].map((y) => <rect key={y} x={colX(c) - 4.5} y={y - 4.5} width={9} height={9} rx={2} fill="#8d918f" />)}
             {Object.values(ROW_Y).map((y) => <rect key={y} x={colX(c) - 4.5} y={y - 4.5} width={9} height={9} rx={2} fill="#8d918f" />)}
+            {(c === 1 || c % 5 === 0) && [1084, 1446].map((y) => (
+              <text key={y} x={colX(c)} y={y} textAnchor="middle" fill="#7a7e7c" fontFamily={MONO} fontSize={16} fontWeight={600}>{c}</text>
+            ))}
           </g>
         ))}
+        {/* Row letters on both sides, like the real breadboard */}
+        {Object.entries(ROW_Y).map(([r, y]) => [110, 952].map((x) => (
+          <text key={`${r}${x}`} x={x} y={y + 6} textAnchor="middle" fill="#7a7e7c" fontFamily={MONO} fontSize={17} fontWeight={600}>{r}</text>
+        )))}
       </g>
 
       {/* Parts */}
