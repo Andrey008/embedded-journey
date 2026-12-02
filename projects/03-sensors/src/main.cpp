@@ -1,36 +1,72 @@
-// Step 8: MAX7219 LED matrix 4x (8x8), scrolling text.
-//   Matrix input side: VCC -> 5V, GND -> GND, DIN -> 11 (MOSI), CS -> 10, CLK -> 13 (SCK)
+// Step 7b: RFID lock. Known card -> green LED for 2 s, unknown -> red LED blinks 3 times.
+// RC522 wiring is the same as step 7 (SPI through the TXS0108E level shifter), plus:
+//   Uno 7 -> 220R -> green LED -> GND   ("door open")
+//   Uno 6 -> 220R -> red LED   -> GND   ("access denied")
 #include <Arduino.h>
 #include <SPI.h>
-#include <MD_Parola.h>
-#include <MD_MAX72xx.h>
+#include <MFRC522.h>
 
-// FC16_HW is the common blue 4-in-1 module. If letters are mirrored or upside down,
-// try MD_MAX72XX::GENERIC_HW or MD_MAX72XX::PAROLA_HW.
-const MD_MAX72XX::moduleType_t HW = MD_MAX72XX::FC16_HW;
-const uint8_t DEVICES = 4;                 // four 8x8 blocks in a chain
-const uint8_t CS_PIN = 10;                 // DIN and CLK are the hardware SPI pins 11 and 13
+const uint8_t SS_PIN = 10, RST_PIN = 9;
+const uint8_t GREEN_PIN = 7, RED_PIN = 6;
+MFRC522 rfid(SS_PIN, RST_PIN);
 
-MD_Parola matrix(HW, CS_PIN, DEVICES);
+// Allowed tags. To add one: bring it, copy the UID printed in the monitor here.
+const byte ALLOWED[][4] = {
+  {0xDC, 0x59, 0xD3, 0x16},
+};
+const uint8_t ALLOWED_COUNT = sizeof(ALLOWED) / sizeof(ALLOWED[0]);
+
+bool isAllowed() {
+  if (rfid.uid.size != 4) return false;          // 7-byte stickers are never on the list
+  for (uint8_t i = 0; i < ALLOWED_COUNT; i++) {
+    if (memcmp(rfid.uid.uidByte, ALLOWED[i], 4) == 0) return true;  // all 4 bytes match
+  }
+  return false;
+}
+
+void printUid() {
+  Serial.print(F("UID:"));
+  for (byte i = 0; i < rfid.uid.size; i++) {
+    Serial.print(rfid.uid.uidByte[i] < 0x10 ? " 0" : " ");
+    Serial.print(rfid.uid.uidByte[i], HEX);
+  }
+}
 
 void setup() {
   Serial.begin(115200);
-  matrix.begin();
-  // My matrix lies with its input pins on the right, so everything is rotated 180°:
-  // flip up-down + left-right turns it back. FLIP_LR mirrors the scroll too, so we scroll RIGHT.
-  matrix.setZoneEffect(0, true, PA_FLIP_UD);
-  matrix.setZoneEffect(0, true, PA_FLIP_LR);
-  matrix.setIntensity(1);                  // 0..15; keep low: all dots on full draw >1 A
-  matrix.displayClear();
-  delay(1000);                             // 1 s dark = clear start marker
-  Serial.println(F("matrix test start"));
-  // text, alignment, speed (ms per step, lower = faster), pause at the end (ms), effect in, effect out
-  matrix.displayText("HELLO W03", PA_CENTER, 50, 1000, PA_SCROLL_RIGHT, PA_SCROLL_RIGHT);  // RIGHT: mirrored by FLIP_LR, looks like normal right-to-left
+  pinMode(GREEN_PIN, OUTPUT);
+  pinMode(RED_PIN, OUTPUT);
+
+  // Start marker: both LEDs on for 1 s, so it's clear on video when the sketch begins.
+  digitalWrite(GREEN_PIN, HIGH); digitalWrite(RED_PIN, HIGH);
+  delay(1000);
+  digitalWrite(GREEN_PIN, LOW);  digitalWrite(RED_PIN, LOW);
+
+  SPI.begin();
+  rfid.PCD_Init();
+  byte v = rfid.PCD_ReadRegister(MFRC522::VersionReg);
+  Serial.print(F("RC522 version: 0x")); Serial.println(v, HEX);
+  if (v == 0x00 || v == 0xFF) Serial.println(F("!! no answer over SPI: check OE / power"));
+  Serial.println(F("lock ready"));
 }
 
 void loop() {
-  if (matrix.displayAnimate()) {           // true when one full pass has finished
-    Serial.println(F("pass done"));
-    matrix.displayReset();                 // start the same text again
+  if (!rfid.PICC_IsNewCardPresent()) return;
+  if (!rfid.PICC_ReadCardSerial()) return;
+
+  printUid();
+  if (isAllowed()) {
+    Serial.println(F("  -> OPEN"));
+    digitalWrite(GREEN_PIN, HIGH);
+    delay(2000);                                 // "door" stays open 2 s
+    digitalWrite(GREEN_PIN, LOW);
+  } else {
+    Serial.println(F("  -> DENIED"));
+    for (uint8_t i = 0; i < 3; i++) {            // 3 short red blinks
+      digitalWrite(RED_PIN, HIGH); delay(150);
+      digitalWrite(RED_PIN, LOW);  delay(150);
+    }
   }
+
+  rfid.PICC_HaltA();                             // put the tag to sleep: one touch = one decision
 }

@@ -1,0 +1,151 @@
+{
+  "title": "W03 · RFID lock",
+  "board": "uno",
+  "parts": [
+    {
+      "id": "txs",
+      "type": "generic",
+      "legs": [
+        "d11",
+        "d20",
+        "g11",
+        "g20"
+      ],
+      "label": "TXS0108E (top B 5V · bottom A 3.3V)"
+    },
+    {
+      "id": "rfid",
+      "type": "generic",
+      "legs": [
+        "j12",
+        "j13",
+        "j14",
+        "j15",
+        "j16"
+      ],
+      "label": "RC522"
+    },
+    {
+      "id": "rg",
+      "type": "resistor",
+      "from": "b26",
+      "to": "b24",
+      "label": "220Ω"
+    },
+    {
+      "id": "ledg",
+      "type": "led",
+      "anode": "c24",
+      "cathode": "c23",
+      "color": "green",
+      "label": "OPEN"
+    },
+    {
+      "id": "rr",
+      "type": "resistor",
+      "from": "b30",
+      "to": "b28",
+      "label": "220Ω"
+    },
+    {
+      "id": "ledr",
+      "type": "led",
+      "anode": "c28",
+      "cathode": "c27",
+      "color": "red",
+      "label": "DENIED"
+    }
+  ],
+  "wires": [
+    {
+      "from": "5V",
+      "to": "+1",
+      "color": "red",
+      "caption": "5V → + rail"
+    },
+    {
+      "from": "GND",
+      "to": "-1",
+      "color": "black",
+      "caption": "GND → − rail"
+    },
+    {
+      "from": "+11",
+      "to": "a11",
+      "color": "red",
+      "caption": "+ → VB (5V side)"
+    },
+    {
+      "from": "-20",
+      "to": "a20",
+      "color": "black",
+      "caption": "GND → −"
+    },
+    {
+      "from": "D10",
+      "to": "a12",
+      "color": "orange",
+      "caption": "D10 → B1 (SS)"
+    },
+    {
+      "from": "D13",
+      "to": "a13",
+      "color": "yellow",
+      "caption": "D13 → B2 (SCK)"
+    },
+    {
+      "from": "D11",
+      "to": "a14",
+      "color": "green",
+      "caption": "D11 → B3 (MOSI)"
+    },
+    {
+      "from": "D12",
+      "to": "a15",
+      "color": "white",
+      "caption": "D12 ← B4 (MISO)"
+    },
+    {
+      "from": "D9",
+      "to": "a16",
+      "color": "blue",
+      "caption": "D9 → B5 (RST)"
+    },
+    {
+      "from": "3V3",
+      "to": "j11",
+      "color": "purple",
+      "caption": "3.3V → VA"
+    },
+    {
+      "from": "i11",
+      "to": "i20",
+      "color": "purple",
+      "caption": "VA → OE (enable)"
+    },
+    {
+      "from": "D7",
+      "to": "a26",
+      "color": "green",
+      "caption": "D7 → green LED"
+    },
+    {
+      "from": "-23",
+      "to": "a23",
+      "color": "black",
+      "caption": "green LED − → GND"
+    },
+    {
+      "from": "D6",
+      "to": "a30",
+      "color": "orange",
+      "caption": "D6 → red LED"
+    },
+    {
+      "from": "-27",
+      "to": "a27",
+      "color": "black",
+      "caption": "red LED − → GND"
+    }
+  ]
+}
