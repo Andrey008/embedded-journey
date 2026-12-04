@@ -1,5 +1,5 @@
 // Coordinates of the breadboard and the Uno on a 1080x1920 canvas, plus automatic wire routing.
-import type { Wire } from "./spec";
+import type { Part, Wire } from "./spec";
 
 export type Pt = [number, number];
 
@@ -11,7 +11,8 @@ export const ROW_Y: Record<string, number> = {
   f: 1300, g: 1330, h: 1360, i: 1390, j: 1420,           // bottom half (after the trench)
 };
 export const RAIL_Y = { "+": 1010, "-": 1040 };
-export const BOARD = { x: 100, y: 975, w: 880, h: 480 };
+export const BOTTOM_RAIL_Y = { "-": 1480, "+": 1510 };   // under row j, mirrored: + is the outer one
+export const BOARD = { x: 100, y: 975, w: 880, h: 560 };
 export const UNO = { x: 140, y: 260, w: 800, h: 500 };
 
 // Uno headers: [first pin x, y, pin names left to right]
@@ -27,8 +28,37 @@ for (const [x0, y, names] of HEADERS) names.forEach((n, i) => (PINS[n] = [x0 + i
 export const isUnoPin = (n: string) => n in PINS;
 export const isTopPin = (n: string) => isUnoPin(n) && PINS[n][1] < 500;
 
+// ---------- Modules (off-breadboard boxes in a row under the breadboard) ----------
+export const MOD_Y = 1615;            // top edge of every module = y of its pins
+export const MOD_H = 135;
+export const MOD_PIN_STEP = 30;
+type ModulePart = Extract<Part, { type: "module" }>;
+const MODULES = new Map<string, ModulePart>();
+export function setModules(parts: Part[]) {
+  MODULES.clear();
+  for (const p of parts) if (p.type === "module") MODULES.set(p.id, p);
+}
+export const hasModules = () => MODULES.size > 0;
+export const moduleWidth = (m: ModulePart) => Math.max(120, m.pins.length * MOD_PIN_STEP + 22);
+export const modulePinX = (m: ModulePart, i: number) => m.x + 26 + i * MOD_PIN_STEP;
+export const isModulePin = (n: string) => /^[\w-]+\./.test(n) && MODULES.has(n.slice(0, n.indexOf(".")));
+
 export function pt(n: string): Pt {
   if (PINS[n]) return PINS[n];
+  const dot = n.indexOf(".");
+  if (dot > 0) {
+    const m = MODULES.get(n.slice(0, dot));
+    if (!m) throw new Error(`Unknown module in "${n}"`);
+    const i = m.pins.indexOf(n.slice(dot + 1));
+    if (i < 0) throw new Error(`Module "${m.id}" has no pin "${n.slice(dot + 1)}" (pins: ${m.pins.join(" ")})`);
+    return [modulePinX(m, i), MOD_Y];
+  }
+  const br = /^B([+\-])(\d{1,2})$/.exec(n);
+  if (br) {
+    const c = Number(br[2]);
+    if (c < 1 || c > COLS) throw new Error(`Column out of range in "${n}" (1..${COLS})`);
+    return [colX(c), BOTTOM_RAIL_Y[br[1] as "+" | "-"]];
+  }
   const m = /^([a-j+\-])(\d{1,2})$/.exec(n);
   if (!m) throw new Error(`Unknown hole or pin "${n}"`);
   const c = Number(m[2]);
@@ -95,9 +125,38 @@ function* permutations(n: number): Generator<number[]> {
   }
 }
 
+// Wires to a module pin: through a "module lane" between the breadboard and the modules.
+// From the Uno they go around the side of the breadboard (outside the side used by the
+// breadboard wires), then along the lane, then down to the pin.
+const MLANE0 = 1550, MLANE_STEP = 9, MLANES = 6;
+
+function modulePath(w: Wire, lane: number, sideIdx: number, upIdx: number): Pt[] {
+  // a = the module end, b = the other end
+  const [aName, bName] = isModulePin(w.to) ? [w.to, w.from] : [w.from, w.to];
+  const [ax, ay] = pt(aName), [bx, by] = pt(bName);
+  const ly = MLANE0 + (lane % MLANES) * MLANE_STEP;
+  let p: Pt[];
+  if (isUnoPin(bName)) {
+    const side = ax >= 540 ? 1045 + sideIdx * 11 : 35 - sideIdx * 11;
+    if (isTopPin(bName)) {
+      const up = 225 - upIdx * 18;
+      p = [[bx, by], [bx, up], [side, up], [side, ly], [ax, ly], [ax, ay]];
+    } else {
+      const down = 772 + sideIdx * 6;
+      p = [[bx, by], [bx, down], [side, down], [side, ly], [ax, ly], [ax, ay]];
+    }
+  } else if (Math.abs(ax - bx) < 2) {
+    p = [[bx, by], [ax, ay]];                                   // straight down from a rail hole
+  } else {
+    p = [[bx, by], [bx, ly], [ax, ly], [ax, ay]];
+  }
+  return aName === w.to ? p : p.slice().reverse();
+}
+
 export function routeAll(wires: Wire[]): Pt[][] {
   const out: Pt[][] = wires.map((w) => [pt(w.from), pt(w.to)]);   // jumpers: straight
-  const uno = wires.map((w, i) => (isUnoPin(w.from) ? i : -1)).filter((i) => i >= 0);
+  const toModule = (w: Wire) => isModulePin(w.from) || isModulePin(w.to);
+  const uno = wires.map((w, i) => (isUnoPin(w.from) && !toModule(w) ? i : -1)).filter((i) => i >= 0);
   const topIdx: Record<number, number> = {};
   uno.filter((i) => isTopPin(wires[i].from)).forEach((i, k) => (topIdx[i] = k));
 
@@ -110,6 +169,15 @@ export function routeAll(wires: Wire[]): Pt[][] {
   if (uno.length <= 7) for (const p of permutations(uno.length)) { tryOrder(p); if (bestScore === 0) break; }
   else tryOrder(uno.map((_, k) => k));
   uno.forEach((wi, k) => (out[wi] = best[k]));
+
+  // Module wires: lanes in order, Uno ones get their own side offset and their own "up" row.
+  let lane = 0, side = 0, up = Object.keys(topIdx).length;
+  wires.forEach((w, i) => {
+    if (!toModule(w)) return;
+    const other = isModulePin(w.to) ? w.from : w.to;
+    const fromUno = isUnoPin(other);
+    out[i] = modulePath(w, lane++, fromUno ? side++ : 0, fromUno && isTopPin(other) ? up++ : 0);
+  });
   return out;
 }
 

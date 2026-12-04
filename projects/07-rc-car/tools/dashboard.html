@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!--
+  Car-style dashboard for the W04 motor test: two round gauges read straight from the Arduino's
+  serial port (Web Serial, Chrome/Edge only). Reads Teleplot lines ">power:NN" and ">rpm:NNNN".
+  Open the file in Chrome, press Connect, pick the usbmodem port. Close Teleplot's port first.
+  Controls send commands to the firmware (steps/06e-fc03-remote.cpp): start, stop, p<0..100>.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Motor dashboard</title>
+<style>
+  :root { --bg:#0b0d10; --panel:#14171c; --ink:#e8eaed; --muted:#7d848e; --accent:#3fb6ff; --red:#ff3b30; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% 30%, #1a1f27 0%, var(--bg) 70%);
+         color:var(--ink); font-family:-apple-system, "Segoe UI", sans-serif; display:flex; flex-direction:column; align-items:center; }
+  header { width:100%; max-width:980px; display:flex; justify-content:space-between; align-items:center; padding:20px 24px 0; }
+  h1 { font-size:15px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0; }
+  button { background:var(--accent); color:#00131f; border:0; border-radius:8px; padding:9px 18px; font-weight:700; font-size:14px; cursor:pointer; }
+  button.on { background:#2a2f37; color:var(--ink); }
+  #status { font-size:13px; color:var(--muted); margin-right:14px; }
+  .cluster { display:flex; gap:28px; flex-wrap:wrap; justify-content:center; padding:28px 16px; }
+  .gauge { background:var(--panel); border-radius:50%; width:400px; height:400px; box-shadow:0 0 0 6px #1d2128, 0 20px 60px #000a, inset 0 0 40px #0008; }
+  svg { width:100%; height:100%; display:block; }
+  .tick { stroke:#c9ced6; }
+  .num { fill:#c9ced6; font-size:20px; font-weight:600; text-anchor:middle; dominant-baseline:middle; }
+  .label { fill:var(--muted); font-size:14px; letter-spacing:.2em; text-anchor:middle; }
+  .readout { fill:var(--ink); font-size:44px; font-weight:700; text-anchor:middle; font-variant-numeric:tabular-nums; }
+  .unit { fill:var(--muted); font-size:14px; text-anchor:middle; }
+  .needle { fill:var(--red); filter:drop-shadow(0 0 6px #ff3b3088); }
+  .controls { display:flex; gap:14px; align-items:center; background:var(--panel); border-radius:14px; padding:14px 20px; margin-top:4px; }
+  .controls button:disabled { opacity:.35; cursor:default; }
+  #start { background:#30d158; color:#00210b; }
+  #stop { background:var(--red); color:#fff; }
+  .controls input[type=range] { width:260px; accent-color:var(--accent); }
+  #manualVal { width:48px; text-align:right; font-variant-numeric:tabular-nums; }
+  #mode { font-size:13px; color:var(--muted); min-width:110px; }
+  #mode b { color:var(--ink); }
+  #err { color:#ffb4ab; font-size:13px; max-width:820px; text-align:center; padding:0 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Motor dashboard · FC-03</h1>
+  <div><span id="status">not connected</span><button id="connect">Connect</button></div>
+</header>
+<div class="cluster">
+  <div class="gauge"><svg id="power" viewBox="0 0 400 400"></svg></div>
+  <div class="gauge"><svg id="rpm" viewBox="0 0 400 400"></svg></div>
+</div>
+<div class="controls">
+  <button id="start" disabled>▶ Start sequence</button>
+  <button id="stop" disabled>■ Stop</button>
+  <span>Manual</span>
+  <input id="manual" type="range" min="0" max="100" step="1" value="0" disabled>
+  <span id="manualVal">0 %</span>
+  <span id="mode">mode: <b>—</b></span>
+</div>
+<div id="err"></div>
+
+<script>
+// ---------- gauge drawing ----------
+const NS = "http://www.w3.org/2000/svg";
+const START = -225, SWEEP = 270;                 // arc from bottom-left to bottom-right, clockwise
+const C = 200, R = 160;                          // center and radius of the tick ring
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+function polar(deg, r) {                         // angle in degrees (0 = right, clockwise) -> x, y
+  const a = deg * Math.PI / 180;
+  return [C + r * Math.cos(a), C + r * Math.sin(a)];
+}
+function arcPath(d0, d1, r) {
+  const [x0, y0] = polar(d0, r), [x1, y1] = polar(d1, r);
+  return `M ${x0} ${y0} A ${r} ${r} 0 ${d1 - d0 > 180 ? 1 : 0} 1 ${x1} ${y1}`;
+}
+
+// opts: max, major (step of numbered ticks), minor (ticks between), labelDiv, title, unit, redFrom
+function makeGauge(svg, o) {
+  const ang = v => START + SWEEP * Math.min(Math.max(v / o.max, 0), 1);
+  el("path", { d: arcPath(START, START + SWEEP, R + 8), stroke: "#262b33", "stroke-width": 6, fill: "none" }, svg);
+  if (o.redFrom != null)
+    el("path", { d: arcPath(ang(o.redFrom), START + SWEEP, R + 8), stroke: "var(--red)", "stroke-width": 6, fill: "none" }, svg);
+  const steps = o.max / o.major * o.minor;
+  for (let i = 0; i <= steps; i++) {
+    const v = o.max * i / steps, big = i % o.minor === 0, d = ang(v);
+    const [x0, y0] = polar(d, R), [x1, y1] = polar(d, R - (big ? 22 : 11));
+    const red = o.redFrom != null && v >= o.redFrom;
+    el("line", { x1: x0, y1: y0, x2: x1, y2: y1, class: "tick", "stroke-width": big ? 4 : 2,
+                 style: red ? "stroke:var(--red)" : "" }, svg);
+    if (big) {
+      const [tx, ty] = polar(d, R - 44);
+      el("text", { x: tx, y: ty, class: "num", style: red ? "fill:var(--red)" : "" }, svg).textContent = v / o.labelDiv;
+    }
+  }
+  el("text", { x: C, y: C - 52, class: "label" }, svg).textContent = o.title;
+  const readout = el("text", { x: C, y: C + 92, class: "readout" }, svg);
+  el("text", { x: C, y: C + 118, class: "unit" }, svg).textContent = o.unit;
+  const needle = el("g", {}, svg);
+  el("polygon", { points: `${C - 6},${C} ${C},${C - R + 14} ${C + 6},${C} ${C},${C + 22}`, class: "needle" }, needle);
+  el("circle", { cx: C, cy: C, r: 14, fill: "#2a2f37", stroke: "#444b55", "stroke-width": 2 }, svg);
+
+  let shown = 0, target = 0;
+  function frame() {
+    shown += (target - shown) * 0.15;              // smooth needle: move 15 % of the way each frame
+    needle.setAttribute("transform", `rotate(${ang(shown) + 90} ${C} ${C})`);   // +90: needle drawn pointing up
+    readout.textContent = Math.round(shown);
+    requestAnimationFrame(frame);
+  }
+  frame();
+  return v => { target = v; };
+}
+
+const setPower = makeGauge(document.getElementById("power"),
+  { max: 100, major: 10, minor: 2, labelDiv: 1, title: "POWER", unit: "%" });
+const setRpm = makeGauge(document.getElementById("rpm"),
+  { max: 8000, major: 1000, minor: 5, labelDiv: 1000, title: "RPM × 1000", unit: "rpm", redFrom: 7000 });
+
+// ---------- serial ----------
+const btn = document.getElementById("connect"), status = document.getElementById("status"), err = document.getElementById("err");
+let port = null, reader = null, writer = null;
+const startBtn = document.getElementById("start"), stopBtn = document.getElementById("stop");
+const manual = document.getElementById("manual"), manualVal = document.getElementById("manualVal");
+const modeEl = document.querySelector("#mode b");
+
+async function send(cmd) {                       // one command per line, as the firmware expects
+  if (!writer) return;
+  await writer.write(new TextEncoder().encode(cmd + "\n"));
+}
+function setControls(on) { startBtn.disabled = stopBtn.disabled = manual.disabled = !on; }
+
+startBtn.onclick = () => send("start");
+stopBtn.onclick = () => { manual.value = 0; manualVal.textContent = "0 %"; sentValue = "0"; send("stop"); };
+// Follow the slider while it moves, but at most every 50 ms: the Uno reads one short line at a time.
+let sentValue = null, sendTimer = null;
+function sendManual() {
+  sendTimer = null;
+  if (manual.value === sentValue) return;
+  sentValue = manual.value;
+  send("p" + manual.value);
+}
+manual.oninput = () => {
+  manualVal.textContent = manual.value + " %";
+  if (!sendTimer) sendTimer = setTimeout(sendManual, 50);
+};
+manual.onchange = sendManual;                      // and the final value when you let go
+
+function handleLine(line) {
+  // Teleplot format: ">name:value§unit". ATTR lines and plain text are ignored.
+  const md = line.match(/^>mode:(\w+)/);
+  if (md) { modeEl.textContent = md[1]; return; }
+  const m = line.match(/^>(power|rpm):(-?[\d.]+)/);
+  if (!m) return;
+  const v = parseFloat(m[2]);
+  if (m[1] === "power") setPower(v); else setRpm(v);
+}
+
+async function connect() {
+  if (!("serial" in navigator)) { err.textContent = "This browser has no Web Serial: open the file in Chrome or Edge."; return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+  } catch (e) {
+    err.textContent = "Could not open the port: " + e.message + ". Is Teleplot or the PlatformIO monitor still holding it?";
+    port = null; return;
+  }
+  err.textContent = "";
+  status.textContent = "connected";
+  btn.textContent = "Disconnect"; btn.classList.add("on");
+  writer = port.writable.getWriter();
+  setControls(true);
+  const decoder = new TextDecoderStream();
+  const closed = port.readable.pipeTo(decoder.writable).catch(() => {});
+  reader = decoder.readable.getReader();
+  let buf = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += value;
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) { handleLine(buf.slice(0, i).trim()); buf = buf.slice(i + 1); }
+    }
+  } catch (e) { /* port unplugged or closed */ }
+  reader.releaseLock();
+  setControls(false);
+  try { writer.releaseLock(); } catch (e) {}
+  writer = null;
+  modeEl.textContent = "—";
+  await closed;
+  try { await port.close(); } catch (e) {}
+  port = null; reader = null;
+  status.textContent = "not connected";
+  btn.textContent = "Connect"; btn.classList.remove("on");
+}
+
+btn.onclick = () => { if (reader) reader.cancel(); else connect(); };
+</script>
+</body>
+</html>

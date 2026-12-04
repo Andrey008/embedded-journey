@@ -48,6 +48,11 @@ Moving the raw file out of `embedded-raw/` as soon as it is processed is what ke
    The wiring JSON `title` is drawn at the top and again under the finished schematic: keep it **≤ 20 characters** (`W03 · Code lock`),
    a parts list in the title gets cut off. Always look at the cover and one frame at the end of the schematic before assembling.
 6. **Sound.** Default `mute` + a random track from `~/Music/shorts/`, different from the last row's Music in `docs/videos.md`.
+   **Music is always ducked under the footage** (10th arg of `assemble.sh`, default `0.2`), in `mute` mode too: full over the schematic,
+   20% under the demo (his rule, repeated 2026-12-04: "опять громкость музыки не прикрутила"). Change the level only if he asks.
+   **Motor / mechanism noise is meaningful sound → `norm`.** A quiet raw (mean −60 dB) is NOT silence: the phone mic is just quiet.
+   2026-12-04 I picked `mute` for a motor video and he asked where the motor sound was. `norm` now pre-gains the footage to a −3 dB
+   peak (up to +40 dB) before loudnorm, so quiet recordings come through; warn that the boost can bring up hiss.
    Meaningful sound (buzzer, relay click, voice) → `norm` **plus** a track: `assemble.sh` plays the music at full volume over the schematic,
    then ducks it to 20% across the crossfade, so the footage sound stays clear (his choice, 2026-12-01: "приглуши музыку на демо после прорисовки схемы").
    Background: a viewer complained the theremin was drowned by music (2026-11-30). If a quiet sound (relay click) may still be masked, say so and offer 10–15%.
@@ -55,7 +60,7 @@ Moving the raw file out of `embedded-raw/` as soon as it is processed is what ke
    Credits: if `<track>.txt` exists next to the track, append its text under `Music:` in the description; if it says a per-video
    license is required, tell him to get it BEFORE uploading.
 7. **Assemble:**
-   `tools/assemble.sh raw.mp4 short.mp4 <start> <end> - schematic.mp4 cover.png <music|-> <mute|norm>` (run inside the folder).
+   `tools/assemble.sh raw.mp4 short.mp4 <start> <end> - schematic.mp4 cover.png <music|-> <mute|norm> [duck=0.2]` (run inside the folder).
    Result: schematic (ends on the finished state, LED at full) ⇢ footage ⇢ cover card, with crossfades.
 8. **Privacy check of `short.mp4`** (always, never skip). Sheets at 1 frame/s: `fps=1,scale=360:-1,tile=4x3`, and zoom on the screen part
    (`crop=1080:820:0:1100,fps=1,scale=540:-1,tile=2x3`) when text is small. Look for:

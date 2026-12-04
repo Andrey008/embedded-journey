@@ -3,7 +3,7 @@ import React, { useMemo } from "react";
 import { loadFont as loadDisplay } from "@remotion/google-fonts/SpaceGrotesk";
 import { loadFont as loadBody } from "@remotion/google-fonts/Inter";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
-import { BOARD, COLS, HEADERS, PINS, RAIL_Y, ROW_Y, UNO, colX, pathD, pathLen, routeAll } from "./geometry";
+import { BOARD, BOTTOM_RAIL_Y, COLS, HEADERS, PINS, RAIL_Y, ROW_Y, UNO, colX, pathD, pathLen, routeAll, setModules } from "./geometry";
 import { PartView } from "./parts";
 import { PLATFORM_COLORS, WIRE_COLORS, timings, type Props } from "./spec";
 
@@ -39,7 +39,9 @@ function reading(type: string | undefined, s: number) {
 
 export const Scene: React.FC<Props & { t: number; mode: "video" | "cover" }> = ({ spec, cover, t, mode }) => {
   const T = timings(spec);
-  const routes = useMemo(() => routeAll(spec.wires), [spec.wires]);
+  setModules(spec.parts);                       // module pins ("ibt.RPWM") must be known before routing
+  const withModules = spec.parts.some((p) => p.type === "module");
+  const routes = useMemo(() => routeAll(spec.wires), [spec.wires, spec.parts]);
   const isCover = mode === "cover";
   if (isCover) t = T.END;
 
@@ -131,9 +133,14 @@ export const Scene: React.FC<Props & { t: number; mode: "video" | "cover" }> = (
         <line x1={130} y1={1057} x2={950} y2={1057} stroke="#3b82f6" strokeWidth={3} />
         <text x={108} y={1018} fill="#e5484d" fontSize={26} fontWeight={700}>+</text>
         <text x={108} y={1050} fill="#3b82f6" fontSize={30} fontWeight={700}>−</text>
+        {/* Bottom rails: motor power (PSU / batteries) */}
+        <line x1={130} y1={1463} x2={950} y2={1463} stroke="#3b82f6" strokeWidth={3} />
+        <line x1={130} y1={1527} x2={950} y2={1527} stroke="#e5484d" strokeWidth={3} />
+        <text x={108} y={1490} fill="#3b82f6" fontSize={30} fontWeight={700}>−</text>
+        <text x={108} y={1518} fill="#e5484d" fontSize={26} fontWeight={700}>+</text>
         {Array.from({ length: COLS }, (_, i) => i + 1).map((c) => (
           <g key={c}>
-            {c % 6 !== 0 && [RAIL_Y["+"], RAIL_Y["-"]].map((y) => <rect key={y} x={colX(c) - 4.5} y={y - 4.5} width={9} height={9} rx={2} fill="#8d918f" />)}
+            {c % 6 !== 0 && [RAIL_Y["+"], RAIL_Y["-"], BOTTOM_RAIL_Y["-"], BOTTOM_RAIL_Y["+"]].map((y) => <rect key={y} x={colX(c) - 4.5} y={y - 4.5} width={9} height={9} rx={2} fill="#8d918f" />)}
             {Object.values(ROW_Y).map((y) => <rect key={y} x={colX(c) - 4.5} y={y - 4.5} width={9} height={9} rx={2} fill="#8d918f" />)}
             {(c === 1 || c % 5 === 0) && [1084, 1446].map((y) => (
               <text key={y} x={colX(c)} y={y} textAnchor="middle" fill="#7a7e7c" fontFamily={MONO} fontSize={16} fontWeight={600}>{c}</text>
@@ -178,15 +185,15 @@ export const Scene: React.FC<Props & { t: number; mode: "video" | "cover" }> = (
       {/* Bottom captions (video) or cover overlay */}
       {!isCover ? (
         <g>
-          <text x={540} y={1580} textAnchor="middle" fill="#e8f1f2" fontFamily={DISPLAY} fontSize={54} fontWeight={700}>{caption}</text>
-          <text x={540} y={1650} textAnchor="middle" fill="#8fb3ba" fontFamily={MONO} fontSize={34} style={{ whiteSpace: "pre" }}>{sub}</text>
-          {spec.live && (
+          <text x={540} y={withModules ? 1815 : 1610} textAnchor="middle" fill="#e8f1f2" fontFamily={DISPLAY} fontSize={withModules ? 46 : 54} fontWeight={700}>{caption}</text>
+          <text x={540} y={withModules ? 1862 : 1675} textAnchor="middle" fill="#8fb3ba" fontFamily={MONO} fontSize={withModules ? 26 : 34} style={{ whiteSpace: "pre" }}>{sub}</text>
+          {spec.live && !withModules && (
             <g opacity={liveK}>
-              <rect x={190} y={1700} width={700} height={26} rx={13} fill="#1d2a2f" />
-              <rect x={190} y={1700} width={700 * value} height={26} rx={13} fill="#ff5a4f" />
+              <rect x={190} y={1720} width={700} height={26} rx={13} fill="#1d2a2f" />
+              <rect x={190} y={1720} width={700 * value} height={26} rx={13} fill="#ff5a4f" />
             </g>
           )}
-          <text x={540} y={1840} textAnchor="middle" fill="#4d6a71" fontFamily={BODY} fontSize={30}>{cover.brand ?? "Embedded from zero"}</text>
+          <text x={540} y={withModules ? 1904 : 1840} textAnchor="middle" fill="#4d6a71" fontFamily={BODY} fontSize={withModules ? 22 : 30}>{cover.brand ?? "Embedded from zero"}</text>
         </g>
       ) : (
         <g>

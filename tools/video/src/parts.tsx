@@ -1,6 +1,6 @@
 // Drawings of breadboard parts. Each part is placed by the holes its legs go into.
 import React from "react";
-import { pt, type Pt } from "./geometry";
+import { MOD_H, MOD_Y, moduleWidth, modulePinX, pt, type Pt } from "./geometry";
 import { LED_COLORS, type Part } from "./spec";
 
 const LEG = "#9aa0a3";
@@ -102,6 +102,60 @@ export const PartView: React.FC<{ part: Part; value: number /* 0..1 live reading
           <rect x={mx - 48} y={my - 48} width={96} height={96} rx={8} fill="#2a2f34" />
           <circle cx={mx} cy={my} r={pressed ? 24 : 28} fill={pressed ? "#3a4148" : "#4a525a"} />
           <Label x={mx} y={my + 80} text={part.label} />
+        </g>
+      );
+    }
+    case "capacitor": {
+      // Seen from above: a can with a light stripe on the minus side.
+      const [a, c] = [pt(part.plus), pt(part.minus)];
+      const mx = (a[0] + c[0]) / 2, my = (a[1] + c[1]) / 2;
+      const ang = (Math.atan2(c[1] - a[1], c[0] - a[0]) * 180) / Math.PI;   // towards minus
+      return (
+        <g>
+          <g transform={`translate(${mx} ${my}) rotate(${ang})`}>
+            <circle r={30} fill="#1f3b73" stroke="#0f1f40" strokeWidth={3} />
+            <path d="M 12 -27.5 A 30 30 0 0 1 12 27.5 Z" fill="#c9d3e3" />
+            <text x={20} y={6} textAnchor="middle" fill="#1f3b73" fontFamily={MONO} fontSize={18} fontWeight={700}>−</text>
+            <circle r={9} fill="#9aa7bb" />
+          </g>
+          <Label x={mx + 92} y={my + 8} text={part.label} />
+        </g>
+      );
+    }
+    case "module": {
+      const w = moduleWidth(part), x = part.x, y = MOD_Y;
+      const kind = part.kind ?? "board";
+      const fill = { board: "#1d5c3c", sensor: "#1f3f86", psu: "#2b3036", motor: "#3a4046" }[kind];
+      return (
+        <g>
+          <rect x={x} y={y} width={w} height={MOD_H} rx={12} fill={fill} stroke="#0b0f12" strokeWidth={3} />
+          {kind === "motor" && (
+            <g>
+              <rect x={x + 14} y={y + 44} width={w - 52} height={48} rx={22} fill="#b9c0c6" stroke="#6f777d" strokeWidth={3} />
+              <rect x={x + w - 40} y={y + 63} width={30} height={10} rx={3} fill="#d9dee2" />
+            </g>
+          )}
+          {kind === "psu" && (
+            <rect x={x + 16} y={y + 50} width={w - 32} height={36} rx={4} fill="#0d1a12" stroke="#43515a" strokeWidth={2} />
+          )}
+          {part.pins.map((n, i) => {
+            const px = modulePinX(part, i);
+            return (
+              <g key={n}>
+                <rect x={px - 8} y={y - 8} width={16} height={16} rx={3} fill="#e0b341" stroke="#7a5a12" strokeWidth={2} />
+                {kind !== "motor" && kind !== "psu" && (
+                  <text x={px + 6} y={y + 18} transform={`rotate(-90 ${px + 6} ${y + 18})`} textAnchor="end"
+                    fill="#e8f1f2" fontFamily={MONO} fontSize={16} fontWeight={600}>{n}</text>
+                )}
+                {(kind === "motor" || kind === "psu") && (
+                  <text x={px} y={y + 36} textAnchor="middle" fill="#e8f1f2" fontFamily={MONO} fontSize={24} fontWeight={700}>{n}</text>
+                )}
+              </g>
+            );
+          })}
+          <text x={x + w / 2} y={y + MOD_H - 14} textAnchor="middle" fill="#e8f1f2" fontFamily={MONO} fontSize={21} fontWeight={600}>
+            {part.label}
+          </text>
         </g>
       );
     }

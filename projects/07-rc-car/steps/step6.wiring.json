@@ -1,0 +1,33 @@
+{
+  "title": "W04 · Motor RPM",
+  "board": "uno",
+  "parts": [
+    { "id": "psu", "type": "module", "kind": "psu", "x": 40, "pins": ["+", "-"], "label": "PSU 6V" },
+    { "id": "ibt", "type": "module", "kind": "board", "x": 185, "pins": ["B+", "B-", "M+", "M-", "RPWM", "LPWM", "R_EN", "L_EN", "VCC", "GND"], "label": "IBT_2 (BTS7960)" },
+    { "id": "motor", "type": "module", "kind": "motor", "x": 530, "pins": ["+", "-"], "label": "DC motor" },
+    { "id": "fc", "type": "module", "kind": "sensor", "x": 680, "pins": ["VCC", "GND", "D0", "A0"], "label": "FC-03" },
+    { "id": "c1", "type": "capacitor", "plus": "B+17", "minus": "B-17", "label": "22µF" },
+    { "id": "r1", "type": "resistor", "from": "c26", "to": "c28", "label": "10kΩ" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+3", "color": "red", "caption": "5V → + rail (logic)" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "-30", "to": "B-30", "color": "black", "caption": "Common ground" },
+    { "from": "psu.+", "to": "B+2", "color": "brown", "caption": "PSU + → motor rail" },
+    { "from": "psu.-", "to": "B-3", "color": "black", "caption": "PSU − → motor rail" },
+    { "from": "ibt.B+", "to": "B+5", "color": "brown", "caption": "Driver power B+" },
+    { "from": "ibt.B-", "to": "B-6", "color": "black", "caption": "Driver power B−" },
+    { "from": "ibt.VCC", "to": "+13", "color": "red", "caption": "Driver logic 5V" },
+    { "from": "ibt.GND", "to": "-14", "color": "black", "caption": "Driver logic GND" },
+    { "from": "ibt.R_EN", "to": "+11", "color": "red", "caption": "R_EN → 5V (enable)" },
+    { "from": "ibt.L_EN", "to": "+12", "color": "red", "caption": "L_EN → 5V (enable)" },
+    { "from": "D5", "to": "ibt.RPWM", "color": "orange", "caption": "D5 → RPWM (forward)" },
+    { "from": "D6", "to": "ibt.LPWM", "color": "yellow", "caption": "D6 → LPWM (reverse)" },
+    { "from": "ibt.M+", "to": "motor.+", "color": "purple", "caption": "M+ → motor" },
+    { "from": "ibt.M-", "to": "motor.-", "color": "white", "caption": "M− → motor" },
+    { "from": "fc.VCC", "to": "+22", "color": "red", "caption": "FC-03 VCC → 5V" },
+    { "from": "fc.GND", "to": "-23", "color": "black", "caption": "FC-03 GND" },
+    { "from": "fc.D0", "to": "a26", "color": "orange", "caption": "FC-03 D0 → 10kΩ" },
+    { "from": "D2", "to": "a28", "color": "green", "caption": "10kΩ → D2 (interrupt)" }
+  ]
+}

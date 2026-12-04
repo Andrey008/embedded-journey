@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<rect width="210" height="297" fill="white"/>
+<text x="105" y="14" font-size="5" text-anchor="middle" font-weight="bold" fill="black" font-family="sans-serif">Encoder test rig: cardboard cut sheet (print A4 at 100%)</text>
+<text x="105" y="20" font-size="3" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">Cut solid lines. Dashed lines = marks for gluing, do not cut. Red cross = motor shaft.</text>
+<line x1="15" y1="28" x2="65" y2="28" stroke="black" stroke-width="0.4"/>
+<line x1="15" y1="26.5" x2="15" y2="29.5" stroke="black" stroke-width="0.4"/>
+<line x1="65" y1="26.5" x2="65" y2="29.5" stroke="black" stroke-width="0.4"/>
+<text x="70" y="29.2" font-size="3" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">50 mm: measure with a ruler before cutting</text>
+<text x="15" y="40" font-size="3.4" text-anchor="start" font-weight="bold" fill="black" font-family="sans-serif">A. Encoder disk x2 (one spare): 40 mm, 8 notches 6 mm deep</text>
+<path d="M 45.00,47.00 L 52.65,48.52 L 50.36,54.07 L 54.90,57.10 L 59.14,52.86 L 63.48,59.35 L 57.93,61.64 L 59.00,67.00 L 65.00,67.00 L 63.48,74.65 L 57.93,72.36 L 54.90,76.90 L 59.14,81.14 L 52.65,85.48 L 50.36,79.93 L 45.00,81.00 L 45.00,87.00 L 37.35,85.48 L 39.64,79.93 L 35.10,76.90 L 30.86,81.14 L 26.52,74.65 L 32.07,72.36 L 31.00,67.00 L 25.00,67.00 L 26.52,59.35 L 32.07,61.64 L 35.10,57.10 L 30.86,52.86 L 37.35,48.52 L 39.64,54.07 L 45.00,53.00 Z" fill="none" stroke="black" stroke-width="0.35"/>
+<line x1="42" y1="67" x2="48" y2="67" stroke="red" stroke-width="0.25"/>
+<line x1="45" y1="64" x2="45" y2="70" stroke="red" stroke-width="0.25"/>
+<circle cx="45" cy="67" r="1" fill="none" stroke="red" stroke-width="0.25"/>
+<path d="M 105.00,47.00 L 112.65,48.52 L 110.36,54.07 L 114.90,57.10 L 119.14,52.86 L 123.48,59.35 L 117.93,61.64 L 119.00,67.00 L 125.00,67.00 L 123.48,74.65 L 117.93,72.36 L 114.90,76.90 L 119.14,81.14 L 112.65,85.48 L 110.36,79.93 L 105.00,81.00 L 105.00,87.00 L 97.35,85.48 L 99.64,79.93 L 95.10,76.90 L 90.86,81.14 L 86.52,74.65 L 92.07,72.36 L 91.00,67.00 L 85.00,67.00 L 86.52,59.35 L 92.07,61.64 L 95.10,57.10 L 90.86,52.86 L 97.35,48.52 L 99.64,54.07 L 105.00,53.00 Z" fill="none" stroke="black" stroke-width="0.35"/>
+<line x1="102" y1="67" x2="108" y2="67" stroke="red" stroke-width="0.25"/>
+<line x1="105" y1="64" x2="105" y2="70" stroke="red" stroke-width="0.25"/>
+<circle cx="105" cy="67" r="1" fill="none" stroke="red" stroke-width="0.25"/>
+<text x="150" y="55" font-size="3" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">Dense, non-transparent</text>
+<text x="150" y="60" font-size="3" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">cardboard: thin card lets</text>
+<text x="150" y="65" font-size="3" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">IR light through.</text>
+<text x="150" y="72" font-size="3" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">Center hole: pierce with an</text>
+<text x="150" y="77" font-size="3" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">awl, slightly smaller than</text>
+<text x="150" y="82" font-size="3" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">the shaft, then a drop of glue.</text>
+<text x="15" y="100" font-size="3.4" text-anchor="start" font-weight="bold" fill="black" font-family="sans-serif">B. Base plate x1 (120 x 70 mm)</text>
+<rect x="15" y="104" width="120" height="70" fill="none" stroke="black" stroke-width="0.35"/>
+<rect x="25" y="119" width="40" height="40" fill="none" stroke="black" stroke-width="0.35" stroke-dasharray="2,1.5"/>
+<text x="45" y="137" font-size="3" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">glue C stack</text>
+<text x="45" y="142" font-size="3" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">here</text>
+<line x1="45" y1="139" x2="133" y2="139" stroke="red" stroke-width="0.3" stroke-dasharray="4,1,1,1"/>
+<text x="107" y="137" font-size="2.6" fill="red" font-family="sans-serif">shaft line</text>
+<line x1="65" y1="109" x2="65" y2="169" stroke="black" stroke-width="0.3" stroke-dasharray="1.5,1"/>
+<text x="66" y="113" font-size="2.6" font-family="sans-serif">platform edge</text>
+<line x1="73" y1="119" x2="73" y2="159" stroke="blue" stroke-width="0.4"/>
+<text x="74.5" y="122" font-size="2.6" fill="blue" font-family="sans-serif">disk (~8 mm from edge)</text>
+<rect x="67" y="132" width="12" height="14" fill="none" stroke="black" stroke-width="0.35" stroke-dasharray="2,1.5"/>
+<text x="81" y="150" font-size="3" font-family="sans-serif">FC-03 slot under the disk,</text>
+<text x="81" y="154" font-size="3" font-family="sans-serif">on the shaft line. Slide it</text>
+<text x="81" y="158" font-size="3" font-family="sans-serif">until the disk runs freely</text>
+<text x="81" y="162" font-size="3" font-family="sans-serif">in the slot, then tape it.</text>
+<text x="17" y="172" font-size="2.6" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">motor shaft points this way  →</text>
+<text x="15" y="188" font-size="3.4" text-anchor="start" font-weight="bold" fill="black" font-family="sans-serif">C. Platform layers 40 x 40 mm x6 (glue as a stack, raises the motor)</text>
+<rect x="15" y="192" width="40" height="40" fill="none" stroke="black" stroke-width="0.35"/>
+<text x="35" y="213" font-size="3.4" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">C1</text>
+<rect x="60" y="192" width="40" height="40" fill="none" stroke="black" stroke-width="0.35"/>
+<text x="80" y="213" font-size="3.4" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">C2</text>
+<rect x="105" y="192" width="40" height="40" fill="none" stroke="black" stroke-width="0.35"/>
+<text x="125" y="213" font-size="3.4" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">C3</text>
+<rect x="15" y="236" width="40" height="40" fill="none" stroke="black" stroke-width="0.35"/>
+<text x="35" y="257" font-size="3.4" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">C4</text>
+<rect x="60" y="236" width="40" height="40" fill="none" stroke="black" stroke-width="0.35"/>
+<text x="80" y="257" font-size="3.4" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">C5</text>
+<rect x="105" y="236" width="40" height="40" fill="none" stroke="black" stroke-width="0.35"/>
+<text x="125" y="257" font-size="3.4" text-anchor="middle" font-weight="normal" fill="black" font-family="sans-serif">C6</text>
+<line x1="105" y1="246" x2="145" y2="246" stroke="black" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+<line x1="105" y1="266" x2="145" y2="266" stroke="black" stroke-width="0.25" stroke-dasharray="1.5,1"/>
+<text x="150" y="262" font-size="1" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif"> </text>
+<text x="150" y="196" font-size="3.4" text-anchor="start" font-weight="bold" fill="black" font-family="sans-serif">D. Rails 40 x 6 mm x2</text>
+<rect x="150" y="200" width="40" height="6" fill="none" stroke="black" stroke-width="0.35"/>
+<rect x="150" y="210" width="40" height="6" fill="none" stroke="black" stroke-width="0.35"/>
+<text x="150" y="224" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">Glue on top of C6 along the</text>
+<text x="150" y="228.5" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">dashed lines, gap = motor</text>
+<text x="150" y="233" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">width (~20 mm). Motor lies</text>
+<text x="150" y="237.5" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">between them, flat side down,</text>
+<text x="150" y="242" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">held by a rubber band or</text>
+<text x="150" y="246.5" font-size="2.8" text-anchor="start" font-weight="normal" fill="black" font-family="sans-serif">double-sided tape.</text>
+<text x="150" y="254" font-size="2.8" font-weight="bold" font-family="sans-serif">View along the shaft (not to scale)</text>
+<line x1="150" y1="292" x2="200" y2="292" stroke="black" stroke-width="0.5"/>
+<rect x="160" y="276" width="30" height="16" fill="none" stroke="#999" stroke-width="0.3" stroke-dasharray="2,1.5"/>
+<text x="161" y="279.5" font-size="2.2" fill="#999" font-family="sans-serif">C stack</text>
+<rect x="169" y="281" width="4" height="11" fill="#ddd" stroke="black" stroke-width="0.3"/>
+<rect x="177" y="281" width="4" height="11" fill="#ddd" stroke="black" stroke-width="0.3"/>
+<circle cx="175" cy="278" r="10" fill="white" fill-opacity="0.6" stroke="black" stroke-width="0.35"/>
+<line x1="172" y1="278" x2="178" y2="278" stroke="red" stroke-width="0.25"/>
+<line x1="175" y1="275" x2="175" y2="281" stroke="red" stroke-width="0.25"/>
+<text x="187" y="272" font-size="2.4" font-family="sans-serif">disk</text>
+<text x="183" y="289" font-size="2.4" font-family="sans-serif">FC-03</text>
+<text x="150" y="258" font-size="2.4" font-family="sans-serif">Disk edge runs between the forks</text>
+<text x="150" y="261.5" font-size="2.4" font-family="sans-serif">and must not touch the slot bottom:</text>
+<text x="150" y="265" font-size="2.4" font-family="sans-serif">add or remove a C layer to adjust.</text>
+</svg>
