@@ -58,3 +58,6 @@ Still to measure: motor currents (free run / stall).
 - Burnt MX1508 (13 V from the PSU): steps 3 and 6 were done on an IBT_2 (BTS7960) instead, two new MX1508 to buy for the car.
 - FC-03 on an 8-slot disk never counted reliably even with the storm-proof code; a disk with one wide slot works. Proper fix: 0.1 µF from D2 to GND.
 - Full stories: [BUGS.md](../../BUGS.md).
+
+## Progress videos
+- A toy RC car on Arduino and Bluetooth: the toy car rebuilt on an Uno with a soldered proto shield, MX1508, HC-05 and HC-SR04, running a demo routine started from a small Android app. 🎥 https://youtube.com/shorts/c29zCWReWwc

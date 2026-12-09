@@ -1,0 +1,20 @@
+{
+  "title": "W04 · Bluetooth",
+  "board": "uno",
+  "parts": [
+    { "id": "hc", "type": "module", "kind": "sensor", "x": 420, "pins": ["VCC", "GND", "TXD", "RXD"], "label": "HC-06" },
+    { "id": "r1", "type": "resistor", "from": "b20", "to": "b22", "label": "10kΩ" },
+    { "id": "r2", "type": "resistor", "from": "c22", "to": "c24", "label": "10kΩ" },
+    { "id": "r3", "type": "resistor", "from": "d24", "to": "d26", "label": "10kΩ" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+3", "color": "red", "caption": "5V → + rail" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "D11", "to": "a20", "color": "orange", "caption": "D11 (TX) → divider" },
+    { "from": "a26", "to": "-26", "color": "black", "caption": "Divider → GND" },
+    { "from": "hc.RXD", "to": "a22", "color": "orange", "caption": "3.3V point → HC-06 RXD" },
+    { "from": "hc.TXD", "to": "D10", "color": "yellow", "caption": "HC-06 TXD → D10 (RX)" },
+    { "from": "hc.VCC", "to": "+17", "color": "red", "caption": "HC-06 VCC → 5V" },
+    { "from": "hc.GND", "to": "-16", "color": "black", "caption": "HC-06 GND" }
+  ]
+}

@@ -1,191 +1,254 @@
-// Step 6e: same as 6d, but controlled over Serial (from tools/dashboard.html or any monitor).
-// Commands, one per line:  start  = run the 60..255 sequence,  stop = motor off,
-//                          p<0..100> = hold this power in %, e.g. p40.
-// Starts in "idle": the motor does not move until a command arrives.
+// Step 10: step 8 + an HC-SR04 on the nose. Driving forward with an obstacle closer than stopCm -> the drive
+// stops at once and "forward" is refused until the way is clear (the car rolls a bit further on its own). Back and steering always work.
+// Distance goes to the Serial Monitor / Teleplot as ">dist:NN" 5 times a second.
 //
-// (6d notes) Step 6d: smooth rpm. Same motor test and storm-proof interrupt as 6c, but rpm is measured
-// differently.
-// 6c counted pulses in a 0.5 s window. With 1 slot in the disk that is 120 rpm per pulse,
-// so the value jumped (4800 -> 4920 -> 4800) and arrived only twice a second: the gauge
-// moved in steps.
-// 6d measures the TIME between pulses with micros() (4 us resolution, at 6600 rpm a turn is
-// ~9 ms, so the error is well below 0.1 %), averages all periods of the last 100 ms, sends rpm
-// 10 times a second and smooths it with an exponential moving average (EMA).
-// Teleplot / dashboard: "power" (0..100 %), "rpm" (smoothed) and "rpm_raw" (before EMA).
+// (step 8 notes) The car's two motors on an MX1508, driven by letters from the phone (HC-05) or the Serial Monitor.
+//   F / B = drive forward / back, L / R = steer left / right, G I H J = diagonals,
+//   S = a button was released, X = stop everything.
+// Tuning from the Serial Monitor (one per line):  m<0..255> = max drive PWM, h<0..255> = steering PWM.
+//
+// Drive motor 0.4 Ohm (step 7): stalled it wants 3-5 A, the MX1508 gives ~2.5 A peak -> ramp up slowly,
+// cap the PWM. Free-running at PWM 150 / 9 V it takes 0.5 A.
+// Steering: the plan was a short full "kick" and a low "hold", because a stalled 1.9 Ohm motor would take
+// ~2.4 A. On the car it turned out the steering gearbox has a slip clutch: at the stop the motor keeps
+// spinning (buzzes) and only 0.11 A flows at PWM 150, while PWM 70-110 cannot hold against the centering
+// spring. So steering simply gets one constant PWM.
+// Demo for the video (one person cannot drive and film): D from the app's DEMO button (or "D" in the monitor)
+// -> 6 s to start the camera -> a fixed ~9 s routine -> stop. See DEMO[] below.
+// Runs on the Uno with the Prototype Shield in the car (the Nano was dropped: no mini-USB cable).
 #include <Arduino.h>
+#include <SoftwareSerial.h>
 
-const int FWD_PIN = 5;                // IBT_2 RPWM
-const int REV_PIN = 6;                // IBT_2 LPWM, kept at 0
-const int SENSOR_PIN = 2;             // FC-03 D0 -> 10k -> D2 (INT0)
-const int NOTCHES = 1;                // one slot in the disk = one pulse per turn
-const int SPEEDS[] = {60, 90, 120, 150, 180, 210, 255};
-const int N_SPEEDS = sizeof(SPEEDS) / sizeof(SPEEDS[0]);
-const unsigned long HOLD_MS = 4000;   // 4 s on each speed
-const unsigned long REPORT_MS = 100;  // send rpm 10 times a second
-const unsigned long QUIET_US = 100;   // pin must stay HIGH this long before we listen again
-const unsigned long STOP_US = 500000; // no pulse for 0.5 s -> the shaft is standing (rpm 0)
-const float ALPHA = 0.3;              // EMA: 0.1 = very smooth but slow, 1.0 = no smoothing
+// The motors are soldered to the MX1508 the other way round (steering on MOTOR-A, drive on MOTOR-B),
+// and the shield's socket wires D5/D6/D9/D3 are not in the planned order either. Fixed here instead of
+// re-soldering; directions checked on the car with the shield.
+const int DRIVE_FWD = 6;
+const int DRIVE_REV = 5;
+const int STEER_L = 9;
+const int STEER_R = 3;
+const int LED = LED_BUILTIN;
 
-volatile bool armed = true;           // false = interrupt is off, waiting for the pin to calm down
-volatile unsigned long lastEdgeUs = 0;   // time of the last counted pulse (0 = none yet)
-volatile unsigned long periodSumUs = 0;  // sum of periods since the last report
-volatile unsigned int periodCount = 0;   // how many periods are in that sum
+int maxDrive = 150;                   // 150/255 of 9 V = ~5.3 V average, the toy motor's home range
+int steerPwm = 150;                   // lowest that holds the wheels at the stop: 0.11 A, slip clutch spinning
+const unsigned long RAMP_EVERY_MS = 10;
+const int RAMP_STEP = 5;              // 5 per 10 ms -> 0..150 in 0.3 s
 
-void onPulse() {
-  EIMSK &= ~(1 << INT0);              // INT0 off: chatter after this edge cannot fire again
-  armed = false;
-  unsigned long t = micros();
-  if (lastEdgeUs != 0) {              // the very first pulse has no period yet
-    periodSumUs += t - lastEdgeUs;
-    periodCount++;
-  }
-  lastEdgeUs = t;
-}
+const int TRIG = 7;                   // HC-SR04 Trig
+const int ECHO = 8;                   // HC-SR04 Echo
+int stopCm = 15;                      // closer than this: no driving forward (d<cm> in the monitor)
+const unsigned long PING_EVERY_MS = 60;   // HC-SR04: not more often, or we hear the previous echo
+const unsigned long ECHO_TIMEOUT_US = 12000;  // ~2 m: farther = "nothing there" (and pulseIn blocks less)
 
-// Called from loop() as often as possible: re-enables the interrupt when the signal is quiet.
-void rearmIfQuiet() {
-  static unsigned long highSince = 0;
-  static bool high = false;
-  if (armed) return;
-  if (digitalRead(SENSOR_PIN) == HIGH) {
-    if (!high) { high = true; highSince = micros(); }
-    else if (micros() - highSince >= QUIET_US) {
-      EIFR = (1 << INTF0);            // forget edges that happened while we were not listening
-      EIMSK |= (1 << INT0);           // INT0 back on
-      armed = true;
-      high = false;
-    }
-  } else {
-    high = false;                     // still LOW or chattering: start the quiet timer again
-  }
-}
+int distCm = 999;                     // last distance, 999 = nothing in range
+bool blocked = false;                 // obstacle ahead: forward refused
 
-// rpm from the periods collected since the last call.
-float measureRpm() {
-  static float last = 0;
-  noInterrupts();
-  unsigned long sum = periodSumUs, n = periodCount, edge = lastEdgeUs;
-  periodSumUs = 0;
-  periodCount = 0;
-  interrupts();
+SoftwareSerial bt(10, 11);            // RX = D10 <- HC-05 TXD, TX = D11 -> divider -> HC-05 RXD
 
-  if (n > 0) {
-    // n periods took sum us -> one turn takes sum / n / NOTCHES us
-    last = 60e6 * n / sum / NOTCHES;
-    return last;
-  }
-  // No full period in this report: the motor is slow or stopping.
-  unsigned long since = micros() - edge;
-  if (edge == 0 || since >= STOP_US) {
-    last = 0;
-    return 0;
-  }
-  // The next pulse is late, so the shaft is at most this fast: lets rpm fall smoothly to 0.
-  float atMost = 60e6 / since / NOTCHES;
-  if (atMost < last) last = atMost;
-  return last;
-}
-
-enum Mode { IDLE, AUTO, MANUAL };
-Mode mode = IDLE;
-int pwm = 0;                          // what the motor gets now (0..255)
-int idx = -1;                         // AUTO: which speed of SPEEDS we are on
-unsigned long speedStart = 0;
+int driveTarget = 0;                  // -maxDrive..maxDrive, minus = back
+int driveNow = 0;                     // what the motor gets now: walks towards driveTarget
+int steerDir = 0;                     // -1 left, 0 straight, 1 right
 String typed;
 
-void setPwm(int value) {
-  pwm = constrain(value, 0, 255);
-  analogWrite(FWD_PIN, pwm);
+// The demo routine: drive (1 forward, -1 back), steer (-1 left, 1 right), how long in ms.
+// While it runs the phone is ignored (the app sends X when you switch to the camera), only D aborts.
+// The obstacle stop still works; the last move goes straight until it stops at an obstacle (or 1 s passes).
+struct Move { int drive; int steer; unsigned int ms; };
+const Move DEMO[] = {
+  { 1,  0,  700}, { 0,  0, 500}, {-1,  0,  700}, { 0,  0, 500},    // forward, back
+  { 1, -1,  900}, { 0,  0, 500}, {-1, -1,  900}, { 0,  0, 500},    // forward-left, back-left
+  { 1,  1,  900}, { 0,  0, 500}, {-1,  1,  900}, { 0,  0, 800},    // forward-right, back-right
+  { 1,  0, 1000},                                                  // straight into the obstacle stop
+  // ~9 s in all, fits a ~1 x 1.5 m spot. The phone app counts the same times: keep them in step.
+};
+const int DEMO_STEPS = sizeof(DEMO) / sizeof(DEMO[0]);
+const unsigned long DEMO_DELAY_MS = 6000;   // time to switch the phone to the camera
+bool demoOn = false;
+unsigned long demoT0 = 0;
+int demoStep = -1;
+
+int measureCm() {                     // one ping; 999 if no echo within ECHO_TIMEOUT_US
+  digitalWrite(TRIG, LOW);  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10);    // 10 us pulse = "shout"
+  digitalWrite(TRIG, LOW);
+  unsigned long us = pulseIn(ECHO, HIGH, ECHO_TIMEOUT_US);   // how long the echo took, there and back
+  if (us == 0) return 999;
+  return us / 58;                     // sound: 29 us per cm, there and back = 58 us per cm
 }
 
-void reportMode() {
-  Serial.print(F(">mode:"));
-  Serial.print(mode == IDLE ? F("idle") : mode == AUTO ? F("auto") : F("manual"));
-  Serial.println(F("|t"));            // |t = text telemetry in Teleplot
+void applyDrive(int v) {              // v < 0 = back
+  analogWrite(DRIVE_FWD, v > 0 ? v : 0);
+  analogWrite(DRIVE_REV, v < 0 ? -v : 0);
 }
 
-void handleCommand(String cmd) {
-  cmd.trim();
-  cmd.toLowerCase();
-  if (cmd == "start") {
-    mode = AUTO;
-    idx = -1;                         // loop() picks the first speed right away
-  } else if (cmd == "stop") {
-    mode = IDLE;
-    setPwm(0);
-  } else if (cmd.startsWith("p")) {   // p40 -> 40 %
-    int percent = constrain(cmd.substring(1).toInt(), 0, 100);
-    mode = MANUAL;
-    setPwm(percent * 255L / 100);
-  } else {
-    return;                           // unknown command: ignore
+void applySteer(int pwm) {            // both 0 = motor free, the rack's spring centers the wheels
+  analogWrite(STEER_L, steerDir < 0 ? pwm : 0);
+  analogWrite(STEER_R, steerDir > 0 ? pwm : 0);
+}
+
+// The phone app sends a letter when a button is pressed (F B L R) and "S" when ANY button is released,
+// so "S" does not say which one. We remember the held buttons in the order they were pressed and treat
+// "S" as "the last pressed one was released": hold F, add L, let go of L -> the car keeps driving.
+// (Release the first button first and the guess is wrong until the second release: then all stops.)
+// Diagonal letters G I H J (other apps) = two buttons at once. Lowercase f b l r (apps where the release
+// text can be set, e.g. Bluetooth Electronics) = exactly this button was released: no guessing at all.
+char held[2];                         // at most one drive button + one steering button
+int nHeld = 0;
+
+void forget(char a, char b) {         // drop a or b from the list (the other direction of the same motor)
+  int k = 0;
+  for (int i = 0; i < nHeld; i++) if (held[i] != a && held[i] != b) held[k++] = held[i];
+  nHeld = k;
+}
+
+void press(char c) {
+  if (c == 'F' || c == 'B') forget('F', 'B'); else forget('L', 'R');
+  held[nHeld++] = c;
+}
+
+void applyHeld() {
+  int drive = 0, steer = 0;
+  for (int i = 0; i < nHeld; i++) {
+    if (held[i] == 'F') drive = 1;
+    if (held[i] == 'B') drive = -1;
+    if (held[i] == 'L') steer = -1;
+    if (held[i] == 'R') steer = 1;
   }
-  reportMode();
+  driveTarget = drive * maxDrive;
+  if (steer != steerDir) { steerDir = steer; applySteer(0); }   // switch the old direction off first
 }
 
-void readCommands() {
-  while (Serial.available()) {
-    char c = Serial.read();
-    if (c == '\n' || c == '\r') {
-      if (typed.length() > 0) handleCommand(typed);
-      typed = "";
-    } else if (typed.length() < 16) {
-      typed += c;
-    }
+void setMotion(int drive, int steer) {
+  driveTarget = drive * maxDrive;
+  if (steer != steerDir) { steerDir = steer; applySteer(0); }
+}
+
+void stopDemo(const __FlashStringHelper* why) {
+  demoOn = false;
+  nHeld = 0;
+  setMotion(0, 0);
+  Serial.println(why);
+}
+
+void runDemo(unsigned long now) {
+  unsigned long t = now - demoT0;
+  if (t < DEMO_DELAY_MS) { setMotion(0, 0); return; }    // countdown: stand still
+  t -= DEMO_DELAY_MS;
+  int i = 0;
+  while (i < DEMO_STEPS && t >= DEMO[i].ms) { t -= DEMO[i].ms; i++; }
+  if (i >= DEMO_STEPS) { stopDemo(F("demo: done")); return; }
+  if (i == DEMO_STEPS - 1 && blocked) { stopDemo(F("demo: done (obstacle)")); return; }
+  if (i != demoStep) { demoStep = i; Serial.print(F("demo: move ")); Serial.println(i + 1); }
+  setMotion(DEMO[i].drive, DEMO[i].steer);
+}
+
+void command(char c) {
+  if (demoOn) {                                // the routine drives, the phone is ignored
+    if (c == 'D') stopDemo(F("demo: aborted"));
+    return;
   }
+  if (c == 'D') {
+    nHeld = 0;
+    setMotion(0, 0);
+    demoOn = true;
+    demoT0 = millis();
+    demoStep = -1;
+    Serial.println(F("demo: starts in 6 s"));
+    return;
+  }
+  switch (c) {
+    case 'F': case 'B': case 'L': case 'R': press(c); break;
+    case 'G': nHeld = 0; press('F'); press('L'); break;
+    case 'I': nHeld = 0; press('F'); press('R'); break;
+    case 'H': nHeld = 0; press('B'); press('L'); break;
+    case 'J': nHeld = 0; press('B'); press('R'); break;
+    case 'S': if (nHeld > 0) nHeld--; break;   // the last pressed button was released
+    case 'f': forget('F', 'F'); break;         // apps that say WHICH button was released:
+    case 'b': forget('B', 'B'); break;         // lowercase = this one is let go
+    case 'l': forget('L', 'L'); break;
+    case 'r': forget('R', 'R'); break;
+    case 'X': nHeld = 0; break;                // X = stop everything (from the monitor)
+    default:                                   // unknown: show it, so we can learn what the app sends
+      if (c >= 32 && c < 127) { Serial.print(F("char '")); Serial.print(c); Serial.println('\''); }
+      return;
+  }
+  applyHeld();
+  Serial.print(F("cmd ")); Serial.print(c); Serial.print(F("  held: "));
+  for (int i = 0; i < nHeld; i++) Serial.print(held[i]);
+  Serial.println();
+}
+
+void tune(String s) {                 // m150 / h150 from the Serial Monitor
+  s.trim();
+  if (s.length() < 2) { if (s.length() == 1) command(toupper(s[0])); return; }
+  int v = constrain(s.substring(1).toInt(), 0, 255);
+  switch (tolower(s[0])) {
+    case 'm': maxDrive = v; break;
+    case 'h': steerPwm = v; break;
+    case 'd': stopCm = v; break;
+    default: return;
+  }
+  Serial.print(F("max drive ")); Serial.print(maxDrive);
+  Serial.print(F(", steering ")); Serial.print(steerPwm);
+  Serial.print(F(", stop at ")); Serial.print(stopCm); Serial.println(F(" cm"));
 }
 
 void setup() {
   Serial.begin(115200);
-  pinMode(FWD_PIN, OUTPUT);
-  pinMode(REV_PIN, OUTPUT);
-  analogWrite(REV_PIN, 0);
-  setPwm(0);
-  pinMode(SENSOR_PIN, INPUT);
-  attachInterrupt(digitalPinToInterrupt(SENSOR_PIN), onPulse, FALLING);
-  Serial.println(F("=== FC-03 remote: send start / stop / p<0..100> ==="));
-  reportMode();
+  bt.begin(9600);
+  pinMode(LED, OUTPUT);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  applyDrive(0);
+  applySteer(0);
+  Serial.println(F("=== car motors: F B L R S from the phone or here; m/h<0..255> to tune ==="));
+  tune("m" + String(maxDrive));       // print the current settings
 }
 
 void loop() {
-  static unsigned long lastReport = 0, lastAttr = 0;
-  static float smooth = 0;
   unsigned long now = millis();
 
-  rearmIfQuiet();                     // must run often: no delay() anywhere in this loop
-  readCommands();
-
-  // AUTO: next speed every HOLD_MS; after the last one a 3 s stop (idx == N_SPEEDS), then again
-  if (mode == AUTO) {
-    unsigned long holdFor = (idx == N_SPEEDS) ? 3000 : HOLD_MS;
-    if (idx < 0 || now - speedStart >= holdFor) {
-      idx = (idx + 1) % (N_SPEEDS + 1);
-      speedStart = now;
-      setPwm(idx == N_SPEEDS ? 0 : SPEEDS[idx]);
-    }
+  while (bt.available()) command(bt.read());
+  while (Serial.available()) {        // the monitor: lines, so "h60" arrives as one piece
+    char c = Serial.read();
+    if (c == '\n' || c == '\r') { if (typed.length()) tune(typed); typed = ""; }
+    else if (typed.length() < 10) typed += c;
   }
 
-  // Gauge ranges and mode: every 5 s, so Teleplot / the dashboard get them even if they connect later.
-  if (lastAttr == 0 || now - lastAttr >= 5000) {
-    lastAttr = now;
-    Serial.println(F(">ATTR|power|min=0|max=100"));
-    Serial.println(F(">ATTR|rpm|min=0|max=8000"));
-    reportMode();
-  }
+  if (demoOn) runDemo(now);
 
-  // rpm every REPORT_MS
-  if (now - lastReport >= REPORT_MS) {
+  // Obstacle: ping every 60 ms. Two close readings in a row = real (one can be a stray echo).
+  static unsigned long lastPing = 0, lastReport = 0;
+  static int closeCount = 0;
+  if (now - lastPing >= PING_EVERY_MS) {
+    lastPing = now;
+    distCm = measureCm();
+    closeCount = distCm < stopCm ? closeCount + 1 : 0;
+    bool wasBlocked = blocked;
+    blocked = closeCount >= 2;
+    if (blocked && !wasBlocked) Serial.println(F("obstacle: stop"));
+  }
+  if (blocked && driveTarget > 0) {   // going forward into it: stop NOW, no ramp
+    driveTarget = 0;
+    driveNow = 0;
+    applyDrive(0);
+  }
+  if (now - lastReport >= 200) {
     lastReport = now;
-    float raw = measureRpm();
-    smooth += (raw - smooth) * ALPHA; // move 30 % of the way to the new value
-    if (raw == 0 && smooth < 50) smooth = 0;   // land exactly on 0 when stopped
-    Serial.print(F(">power:"));
-    Serial.print(pwm * 100L / 255);   // 0..255 -> 0..100 %
-    Serial.println(F("§%"));
-    Serial.print(F(">rpm:"));
-    Serial.print((long)(smooth + 0.5));
-    Serial.println(F("§rpm"));
-    Serial.print(F(">rpm_raw:"));
-    Serial.println((long)(raw + 0.5));
+    Serial.print(F(">dist:")); Serial.print(distCm == 999 ? 0 : distCm); Serial.println(F("§cm"));
   }
+
+  // Drive: step towards the target, never jump (start current) and pass through 0 on reversing.
+  static unsigned long lastRamp = 0;
+  if (now - lastRamp >= RAMP_EVERY_MS) {
+    lastRamp = now;
+    if (driveNow < driveTarget) driveNow = min(driveNow + RAMP_STEP, driveTarget);
+    else if (driveNow > driveTarget) driveNow = max(driveNow - RAMP_STEP, driveTarget);
+    applyDrive(driveNow);
+  }
+
+  // Steering: constant PWM while a turn is held (S switches it off).
+  if (steerDir != 0) applySteer(steerPwm);
+
+  bool countdown = demoOn && now - demoT0 < DEMO_DELAY_MS;
+  digitalWrite(LED, countdown ? (now / 100) % 2 : (driveNow != 0 || steerDir != 0));   // fast blink = demo soon
 }

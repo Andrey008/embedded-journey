@@ -1,0 +1,37 @@
+{
+  "title": "W04 · Car motors",
+  "board": "uno",
+  "parts": [
+    { "id": "psu", "type": "module", "kind": "psu", "x": 40, "pins": ["+", "-"], "label": "PSU 9V" },
+    { "id": "mx", "type": "module", "kind": "board", "x": 175, "pins": ["+", "-", "IN1", "IN2", "IN3", "IN4", "A1", "A2", "B1", "B2"], "label": "MX1508" },
+    { "id": "drive", "type": "module", "kind": "motor", "x": 525, "pins": ["+", "-"], "label": "Drive" },
+    { "id": "steer", "type": "module", "kind": "motor", "x": 650, "pins": ["+", "-"], "label": "Steering" },
+    { "id": "hc", "type": "module", "kind": "sensor", "x": 790, "pins": ["VCC", "GND", "TXD", "RXD"], "label": "HC-05" },
+    { "id": "r1", "type": "resistor", "from": "b20", "to": "b22", "label": "10kΩ" },
+    { "id": "r2", "type": "resistor", "from": "c22", "to": "c24", "label": "10kΩ" },
+    { "id": "r3", "type": "resistor", "from": "d24", "to": "d26", "label": "10kΩ" }
+  ],
+  "wires": [
+    { "from": "5V", "to": "+3", "color": "red", "caption": "5V → + rail (logic)" },
+    { "from": "GND", "to": "-1", "color": "black", "caption": "GND → − rail" },
+    { "from": "D11", "to": "a20", "color": "orange", "caption": "D11 (TX) → divider" },
+    { "from": "a26", "to": "-26", "color": "black", "caption": "Divider → GND" },
+    { "from": "hc.RXD", "to": "a22", "color": "orange", "caption": "3.3V point → HC-05 RXD" },
+    { "from": "hc.TXD", "to": "D10", "color": "yellow", "caption": "HC-05 TXD → D10 (RX)" },
+    { "from": "hc.VCC", "to": "+17", "color": "red", "caption": "HC-05 VCC → 5V" },
+    { "from": "hc.GND", "to": "-16", "color": "black", "caption": "HC-05 GND" },
+    { "from": "-30", "to": "B-30", "color": "black", "caption": "Common ground" },
+    { "from": "psu.+", "to": "B+2", "color": "brown", "caption": "PSU + → motor rail" },
+    { "from": "psu.-", "to": "B-3", "color": "black", "caption": "PSU − → motor rail" },
+    { "from": "mx.+", "to": "B+5", "color": "brown", "caption": "MX1508 power +" },
+    { "from": "mx.-", "to": "B-6", "color": "black", "caption": "MX1508 power −" },
+    { "from": "D5", "to": "mx.IN1", "color": "orange", "caption": "D5 → IN1 (left)" },
+    { "from": "D6", "to": "mx.IN2", "color": "yellow", "caption": "D6 → IN2 (right)" },
+    { "from": "D9", "to": "mx.IN3", "color": "green", "caption": "D9 → IN3 (back)" },
+    { "from": "D3", "to": "mx.IN4", "color": "blue", "caption": "D3 → IN4 (forward)" },
+    { "from": "mx.A1", "to": "steer.+", "color": "purple", "caption": "Motor A → steering" },
+    { "from": "mx.A2", "to": "steer.-", "color": "white", "caption": "Motor A → steering" },
+    { "from": "mx.B1", "to": "drive.-", "color": "purple", "caption": "Motor B → drive" },
+    { "from": "mx.B2", "to": "drive.+", "color": "white", "caption": "Motor B → drive" }
+  ]
+}
