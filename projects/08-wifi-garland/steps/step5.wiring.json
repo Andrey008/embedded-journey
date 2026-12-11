@@ -1,0 +1,139 @@
+{
+  "title": "W05 · LED strip via TXS0108E",
+  "board": "uno",
+  "parts": [
+    {
+      "id": "esp",
+      "type": "generic",
+      "legs": [
+        "b1",
+        "b16",
+        "i1",
+        "i16"
+      ],
+      "label": "ESP32-C6 (USB left · antenna over cols 17-19 · 3V3 / GPIO2 / G side on top)"
+    },
+    {
+      "id": "txs",
+      "type": "generic",
+      "legs": [
+        "d20",
+        "d29",
+        "g20",
+        "g29"
+      ],
+      "label": "TXS0108E (top B 5V · bottom A 3.3V)"
+    },
+    {
+      "id": "r1",
+      "type": "resistor",
+      "from": "e30",
+      "to": "f30",
+      "label": "330Ω"
+    },
+    {
+      "id": "c1",
+      "type": "capacitor",
+      "plus": "+25",
+      "minus": "-25",
+      "label": "1000µF"
+    },
+    {
+      "id": "psu",
+      "type": "module",
+      "kind": "psu",
+      "x": 40,
+      "pins": [
+        "+",
+        "-"
+      ],
+      "label": "Bench PSU 5V 1A"
+    },
+    {
+      "id": "strip",
+      "type": "module",
+      "kind": "sensor",
+      "x": 700,
+      "pins": [
+        "+5V",
+        "DIN",
+        "GND"
+      ],
+      "label": "WS2812B strip"
+    }
+  ],
+  "wires": [
+    {
+      "from": "psu.+",
+      "to": "+1",
+      "color": "red",
+      "caption": "PSU + → + rail (5V)"
+    },
+    {
+      "from": "psu.-",
+      "to": "-1",
+      "color": "black",
+      "caption": "PSU − → − rail"
+    },
+    {
+      "from": "a2",
+      "to": "-2",
+      "color": "black",
+      "caption": "ESP G → − rail (common ground)"
+    },
+    {
+      "from": "+20",
+      "to": "a20",
+      "color": "red",
+      "caption": "5V → VB"
+    },
+    {
+      "from": "-29",
+      "to": "a29",
+      "color": "black",
+      "caption": "GND → TXS GND"
+    },
+    {
+      "from": "a16",
+      "to": "j20",
+      "color": "purple",
+      "caption": "ESP 3V3 → VA"
+    },
+    {
+      "from": "i20",
+      "to": "i29",
+      "color": "purple",
+      "caption": "VA → OE (enable)"
+    },
+    {
+      "from": "a5",
+      "to": "j21",
+      "color": "orange",
+      "caption": "GPIO2 → A1 (3.3V data)"
+    },
+    {
+      "from": "b21",
+      "to": "b30",
+      "color": "orange",
+      "caption": "B1 (5V data) → resistor"
+    },
+    {
+      "from": "j30",
+      "to": "strip.DIN",
+      "color": "orange",
+      "caption": "330Ω → DIN"
+    },
+    {
+      "from": "+30",
+      "to": "strip.+5V",
+      "color": "red",
+      "caption": "5V → strip"
+    },
+    {
+      "from": "-30",
+      "to": "strip.GND",
+      "color": "black",
+      "caption": "GND → strip"
+    }
+  ]
+}

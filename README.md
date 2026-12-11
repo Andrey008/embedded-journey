@@ -12,6 +12,7 @@ A 16-week hands-on plan (November 2026 – March 2027): minimum theory, maximum 
 | 04 | [Weather station with IR remote](projects/04-weather-station/) | Arduino Uno | LCD 1602 (4-bit), I2C bus (DS3231 + BMP280), IR remote (NEC), PWM backlight, EEPROM | [▶️](https://www.youtube.com/shorts/0BDjAOw98dQ) |
 | 05 | [Keypad code lock](projects/05-code-lock/) | Arduino Uno | 4×4 keypad scanning, relay module, passive buzzer, LCD 1602, millis() state machine | [▶️](https://youtube.com/shorts/woPmOLaoifo) |
 | 06 | [Snake on an LED matrix](projects/06-matrix-snake/) | Arduino Uno | MAX7219 over SPI, joystick (ADC), ring buffer, buzzer | [▶️](https://youtube.com/shorts/08KRW8qasAc) |
+| 08 | [Wi-Fi garland](projects/08-wifi-garland/) | ESP32-C6 | Wi-Fi web server (STA/AP, mDNS), WS2812B strip with FastLED, TXS0108E level shifter, power budget, non-blocking effects | — |
 
 <!-- Add a row after each mini-project -->
 
